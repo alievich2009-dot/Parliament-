@@ -27,7 +27,6 @@ h3{color:#ffd700;margin-bottom:12px;font-size:16px}
 .btn-secondary{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.2)}
 .btn-danger{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff}
 .btn-success{background:linear-gradient(135deg,#27ae60,#229954);color:#fff}
-.btn-warning{background:linear-gradient(135deg,#f39c12,#e67e22);color:#000}
 .ideology-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:20px}
 .ideology-btn{padding:12px;border:3px solid transparent;border-radius:10px;cursor:pointer;font-weight:bold;text-align:center;transition:.3s;color:#fff;text-shadow:1px 1px 3px rgba(0,0,0,.7);font-size:13px}
 .ideology-btn:hover{transform:scale(1.05)}
@@ -312,7 +311,6 @@ document.getElementById('newsList').innerHTML='';
 showLogin();
 }
 
-/* ===== ЧАТ (автоочистка 24ч) ===== */
 function sendMessage(){
 const i=document.getElementById('chatInput'),m=i.value.trim();if(!m)return;
 db.ref('v2_chat').push({username:currentUser.username,ideology:currentUser.ideology,message:m,timestamp:Date.now(),isAdmin});i.value='';
@@ -326,7 +324,6 @@ div.innerHTML=`<div class="uname" style="color:${col}">${d.username}${d.isAdmin?
 ct.appendChild(div);ct.scrollTop=ct.scrollHeight;
 }
 
-/* ===== НОВОСТИ (автоочистка 24ч) ===== */
 function publishNews(){
 const t=document.getElementById('newsTitle').value.trim(),tx=document.getElementById('newsText').value.trim();
 if(!t||!tx){alert('Заполните заголовок и текст');return}
@@ -350,7 +347,6 @@ if(!hasNews)list.innerHTML='<div style="color:#888;text-align:center;padding:20p
 }
 function deleteNews(key){if(confirm('Удалить новость?'))db.ref('v2_news/'+key).remove()}
 
-/* ===== ПАРЛАМЕНТ = РЕАЛЬНЫЕ ЛЮДИ (из v2_users) ===== */
 function buildStatsFromUsers(users){
 users=users||{};const st={};
 Object.values(users).forEach(u=>{if(u&&u.ideology)st[u.ideology]=(st[u.ideology]||0)+1});
@@ -366,7 +362,6 @@ Object.entries(st).forEach(([ideology,count])=>{for(let i=0;i<count;i++){const s
 Object.entries(st).forEach(([ideology,count])=>{if(count>0){const it=document.createElement('div');it.className='leg-item';it.innerHTML=`<div class="leg-color" style="background:${ideologyColors[ideology]||'#888'}"></div><div class="leg-text">${ideology}</div><div class="leg-count">${count}</div>`;lg.appendChild(it)}});
 }
 
-/* ===== ГОЛОСОВАНИЯ ===== */
 function proposeVote(){
 const t=document.getElementById('voteTopic').value.trim(),d=document.getElementById('voteDescription').value.trim();
 if(!t||!d){alert('Заполните все поля');return}
@@ -386,14 +381,13 @@ div.innerHTML=`<div class="vtitle">${vote.topic}${done?'':`<span class="vote-sta
 <div class="vcount">За: ${vote.votesFor||0} | Против: ${vote.votesAgainst||0}</div>`;
 
 if(done){
-// ИТОГ + кто как голосовал
 const forList=[],againstList=[];
 const vu=vote.votedUsers||{};
 Object.keys(vu).forEach(name=>{
 const ch=vu[name];
-if(ch==='against'||ch===true&&false){againstList.push(name)}
-else if(ch==='for'){forList.push(name)}
-else if(ch===true){forList.push(name)} // совместимость со старыми данными
+if(ch==='for')forList.push(name);
+else if(ch==='against')againstList.push(name);
+else if(ch===true)forList.push(name);
 });
 const f=vote.votesFor||0,a=vote.votesAgainst||0;
 let resClass='draw',resText='Равный счёт / без решения';
@@ -455,7 +449,6 @@ db.ref('v2_appeals').push({voteId:currentDissatisfactionVoteId,username:currentU
 closeModal();alert('Апелляция отправлена администратору');
 }
 
-/* ===== АДМИН ===== */
 function loadPendingVotes(snap){
 const c=document.getElementById('pendingVotes');c.innerHTML='';
 snap.forEach(child=>{
@@ -466,24 +459,47 @@ c.appendChild(d);
 });
 }
 
-// При одобрении нового — все старые активные уходят в ИСТОРИЮ с итогом
+// ===== ИСПРАВЛЕННАЯ ФУНКЦИЯ ОДОБРЕНИЯ =====
 function approveVote(id){
-db.ref('v2_votes/pending/'+id).once('value').then(snap=>{
-const newVote=snap.val();if(!newVote)return;
-db.ref('v2_votes/active').once('value').then(activeSnap=>{
-const oldChildren=[];
-activeSnap.forEach(child=>oldChildren.push({id:child.key,v:child.val()}));
-const moves={};
-oldChildren.forEach(o=>{
-const ok=(o.v.votesFor||0)>(o.v.votesAgainst||0);
-moves['v2_votes/completed/'+o.id]={...o.v,status:ok?'approved':'rejected',completedAt:Date.now(),autoEnded:true};
-});
-moves['v2_votes/active']=null;
-moves['v2_votes/pending/'+id]=null;
-moves['v2_votes/active/'+id]={...newVote,status:'approved',approvedAt:Date.now()};
-db.ref().update(moves);
-});
-});
+  db.ref('v2_votes/pending/'+id).once('value').then(snap=>{
+    const newVote=snap.val();
+    if(!newVote){alert('Голосование не найдено');return;}
+    
+    db.ref('v2_votes/active').once('value').then(activeSnap=>{
+      let chain = Promise.resolve();
+      
+      activeSnap.forEach(child=>{
+        const oldId = child.key;
+        const oldVote = child.val();
+        const ok = (oldVote.votesFor||0) > (oldVote.votesAgainst||0);
+        
+        chain = chain.then(()=>{
+          return db.ref('v2_votes/completed/'+oldId).set({
+            ...oldVote,
+            status: ok?'approved':'rejected',
+            completedAt: Date.now(),
+            autoEnded: true
+          });
+        });
+      });
+      
+      chain.then(()=>{
+        return db.ref('v2_votes/active').remove();
+      }).then(()=>{
+        return db.ref('v2_votes/pending/'+id).remove();
+      }).then(()=>{
+        return db.ref('v2_votes/active/'+id).set({
+          ...newVote,
+          status: 'approved',
+          approvedAt: Date.now()
+        });
+      }).then(()=>{
+        alert('✅ Голосование одобрено и запущено!');
+      }).catch(err=>{
+        alert('Ошибка: '+err.message);
+      });
+    });
+  });
 }
 
 function rejectVote(id){
@@ -517,7 +533,6 @@ db.ref('v2_appeals/'+id).remove();alert('Переголосование разр
 }
 function rejectAppeal(id){db.ref('v2_appeals/'+id).remove()}
 
-/* ===== ГРАФИК = РЕАЛЬНЫЕ ЛЮДИ ===== */
 function updateChart(users){
 const st=buildStatsFromUsers(users);
 const ctx=document.getElementById('ideologyChart').getContext('2d');
