@@ -1,0 +1,535 @@
+<!-- Built with iappyxOS — https://github.com/iappyx/iappyxOS -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Симулятор Парламента</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;color:#fff}
+.screen{display:none;padding:20px;max-width:1200px;margin:0 auto;animation:fadeIn .5s}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+h1{text-align:center;margin-bottom:20px;color:#ffd700;font-size:28px;text-shadow:0 0 20px rgba(255,215,0,.5)}
+h2{text-align:center;margin-bottom:15px;color:#ffd700;font-size:20px}
+h3{color:#ffd700;margin-bottom:12px;font-size:16px}
+.input-group{margin-bottom:15px}
+.input-group label{display:block;margin-bottom:6px;color:#ccc;font-size:14px}
+.input-group input,.input-group textarea{width:100%;padding:12px;border:2px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;transition:.3s}
+.input-group input:focus,.input-group textarea:focus{outline:none;border-color:#ffd700;box-shadow:0 0 10px rgba(255,215,0,.3)}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;transition:.3s;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.btn-primary{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#000}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(255,215,0,.5)}
+.btn-secondary{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.2)}
+.btn-danger{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff}
+.btn-success{background:linear-gradient(135deg,#27ae60,#229954);color:#fff}
+.btn-warning{background:linear-gradient(135deg,#f39c12,#e67e22);color:#000}
+.ideology-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:20px}
+.ideology-btn{padding:12px;border:3px solid transparent;border-radius:10px;cursor:pointer;font-weight:bold;text-align:center;transition:.3s;color:#fff;text-shadow:1px 1px 3px rgba(0,0,0,.7);font-size:13px}
+.ideology-btn:hover{transform:scale(1.05)}
+.ideology-btn.selected{border-color:#fff;box-shadow:0 0 20px rgba(255,255,255,.5);transform:scale(1.05)}
+.error-message{color:#e74c3c;text-align:center;margin-top:10px;font-weight:bold}
+.role-selector{display:flex;gap:10px;margin-bottom:15px}
+.role-btn{flex:1;padding:15px;border:3px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font-weight:bold;text-align:center;transition:.3s}
+.role-btn.selected{border-color:#ffd700;background:rgba(255,215,0,.2);box-shadow:0 0 15px rgba(255,215,0,.3)}
+.user-bar{background:rgba(255,255,255,.08);padding:15px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,.1);flex-wrap:wrap;gap:10px}
+.user-bar .user-info{display:flex;align-items:center;gap:10px}
+.user-bar strong{font-size:18px}
+.admin-badge{background:linear-gradient(135deg,#e74c3c,#c0392b);padding:4px 10px;border-radius:5px;font-size:10px;font-weight:bold}
+.logout-btn{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:8px 15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:13px}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr}}
+.block{background:rgba(255,255,255,.05);border-radius:12px;padding:15px;border:1px solid rgba(255,255,255,.1)}
+.block-title{color:#ffd700;font-size:16px;font-weight:bold;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:8px}
+.chat-box{height:300px;overflow-y:auto;background:rgba(0,0,0,.3);border-radius:8px;padding:10px;margin-bottom:10px}
+.chat-msg{margin-bottom:8px;padding:8px;border-radius:6px;background:rgba(255,255,255,.08)}
+.chat-msg .uname{font-weight:bold;font-size:13px;margin-bottom:3px}
+.chat-msg .msg{color:#ddd;font-size:13px}
+.chat-input-row{display:flex;gap:8px}
+.chat-input-row input{flex:1;padding:10px;border:2px solid rgba(255,255,255,.1);border-radius:6px;background:rgba(255,255,255,.05);color:#fff;font-size:13px}
+.chat-input-row button{padding:10px 15px;background:linear-gradient(135deg,#ffd700,#ff8c00);border:none;border-radius:6px;cursor:pointer;font-weight:bold;color:#000;font-size:13px}
+.news-box{max-height:300px;overflow-y:auto}
+.news-item{background:linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,140,0,.05));border:1px solid rgba(255,215,0,.3);border-radius:8px;padding:12px;margin-bottom:10px;border-left:3px solid #ffd700}
+.news-item .ntitle{font-size:15px;font-weight:bold;color:#ffd700;margin-bottom:5px}
+.news-item .ntext{color:#ddd;font-size:13px;line-height:1.4;margin-bottom:5px}
+.news-item .nmeta{font-size:11px;color:#888}
+.news-item .del-news{background:#e74c3c;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-left:8px}
+.vote-box{max-height:340px;overflow-y:auto}
+.vote-item{background:rgba(255,255,255,.08);padding:12px;border-radius:8px;margin-bottom:10px;border-left:3px solid #ffd700}
+.vote-item .vtitle{font-weight:bold;font-size:14px;color:#ffd700;margin-bottom:5px}
+.vote-item .vmeta{color:#aaa;font-size:12px;margin-bottom:5px}
+.vote-item .vdesc{font-size:13px;color:#ddd;margin-bottom:8px}
+.vote-item .vcount{font-size:12px;color:#888;margin-bottom:6px}
+.vote-btns{display:flex;gap:8px;margin-top:8px}
+.vote-btns button{flex:1;padding:8px;border:none;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;color:#fff}
+.vote-status{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;margin-left:5px}
+.vote-status.pending{background:#f39c12;color:#000}
+.vote-status.approved{background:#27ae60}
+.vote-status.rejected{background:#e74c3c}
+.dissat-btn{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:6px 12px;border:none;border-radius:5px;cursor:pointer;font-size:11px;font-weight:bold;margin-top:8px;width:100%}
+.end-btn{background:linear-gradient(135deg,#f39c12,#e67e22);color:#000;padding:6px 12px;border:none;border-radius:5px;cursor:pointer;font-size:11px;font-weight:bold;margin-top:8px;width:100%}
+.history-result{font-size:13px;font-weight:bold;padding:6px 10px;border-radius:5px;margin-top:8px;text-align:center}
+.history-result.win{background:rgba(39,174,96,.3);color:#2ecc71}
+.history-result.lose{background:rgba(231,76,60,.3);color:#e74c3c}
+.history-result.draw{background:rgba(149,165,166,.3);color:#bdc3c7}
+.history-voters{font-size:12px;margin-top:6px;line-height:1.5}
+.history-voters .hv-for{color:#2ecc71}
+.history-voters .hv-against{color:#e74c3c}
+.parl-seats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:15px;background:rgba(0,0,0,.3);border-radius:8px;margin-bottom:10px;min-height:80px}
+.seat{width:40px;height:40px;border-radius:6px;border:2px solid rgba(255,255,255,.3);transition:.3s;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.seat:hover{transform:scale(1.15);z-index:10;border-color:#fff}
+.seat .tooltip{display:none;position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;white-space:nowrap;z-index:100}
+.seat:hover .tooltip{display:block}
+.parl-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.leg-item{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(255,255,255,.05);border-radius:5px;font-size:11px}
+.leg-color{width:16px;height:16px;border-radius:3px;border:1px solid rgba(255,255,255,.3)}
+.leg-text{color:#ddd;flex:1}
+.leg-count{font-weight:bold;color:#ffd700;font-size:13px}
+.chart-box{height:200px}
+.members-box{max-height:200px;overflow-y:auto}
+.member-card{background:rgba(255,255,255,.08);padding:8px 10px;border-radius:6px;margin-bottom:6px;border-left:3px solid;font-size:13px}
+.member-card .mname{font-weight:bold}
+.member-card .mideol{font-size:11px;color:#aaa}
+.admin-block{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3)}
+.admin-block .block-title{color:#e74c3c}
+.appeal-item{background:rgba(255,255,255,.08);padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #e74c3c;font-size:12px}
+.appeal-item .aname{font-weight:bold;margin-bottom:4px}
+.appeal-item .areason{color:#ddd;margin-bottom:6px}
+.appeal-item button{padding:5px 10px;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:bold;color:#fff;margin-right:5px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;justify-content:center;align-items:center}
+.modal.active{display:flex}
+.modal-content{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:25px;border-radius:15px;max-width:400px;width:90%;border:2px solid rgba(255,215,0,.3)}
+.modal-content h3{margin-bottom:15px}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="screen active">
+<h1>🏛️ Вход в Совет</h1>
+<div class="input-group"><label>Имя пользователя:</label><input type="text" id="username" placeholder="Введите имя"></div>
+<div class="input-group"><label>Пароль:</label><input type="password" id="password" placeholder="Введите пароль"></div>
+<button class="btn btn-primary" onclick="login()">Войти</button>
+<button class="btn btn-secondary" onclick="showRegister()">Регистрация</button>
+<div id="loginError" class="error-message"></div>
+</div>
+
+<div id="registerScreen" class="screen">
+<h1>🏛️ Регистрация</h1>
+<div class="input-group"><label>Имя пользователя:</label><input type="text" id="regUsername" placeholder="Введите имя"></div>
+<div class="input-group"><label>Пароль:</label><input type="password" id="regPassword" placeholder="Введите пароль"></div>
+<h3 style="margin-bottom:10px">Выберите роль:</h3>
+<div class="role-selector">
+<div class="role-btn" onclick="selectRole('player')" id="rolePlayer">👤 Игрок</div>
+<div class="role-btn" onclick="selectRole('admin')" id="roleAdmin">👑 Администратор</div>
+</div>
+<div class="input-group" id="rolePasswordGroup" style="display:none"><label id="rolePasswordLabel">Пароль роли:</label><input type="password" id="rolePassword" placeholder="Введите пароль роли"></div>
+<h2>Выберите вашу идеологию:</h2>
+<div class="ideology-grid">
+<div class="ideology-btn" style="background:#00bcd4" data-ideology="Модернисты">Модернисты</div>
+<div class="ideology-btn" style="background:#8bc34a" data-ideology="Реформисты">Реформисты</div>
+<div class="ideology-btn" style="background:#ffeb3b;color:#000" data-ideology="Либерализация">Либерализация</div>
+<div class="ideology-btn" style="background:#607d8b" data-ideology="Полное управление">Полное управление</div>
+<div class="ideology-btn" style="background:#3f51b5" data-ideology="Консерв. демократы">Консерв. демократы</div>
+<div class="ideology-btn" style="background:#ff9800" data-ideology="Правые либералы">Правые либералы</div>
+<div class="ideology-btn" style="background:#e91e63" data-ideology="Левые либералы">Левые либералы</div>
+<div class="ideology-btn" style="background:#f44336" data-ideology="Социал-демократы">Социал-демократы</div>
+<div class="ideology-btn" style="background:#795548" data-ideology="Национал-демократы">Национал-демократы</div>
+<div class="ideology-btn" style="background:#9c27b0" data-ideology="Левоцентристы">Левоцентристы</div>
+<div class="ideology-btn" style="background:#ffc107;color:#000" data-ideology="Правоэконом.">Правоэконом.</div>
+<div class="ideology-btn" style="background:#009688" data-ideology="Объединизм">Объединизм</div>
+</div>
+<button class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
+<button class="btn btn-secondary" onclick="showLogin()">Назад</button>
+<div id="registerError" class="error-message"></div>
+</div>
+
+<div id="mainScreen" class="screen">
+<div class="user-bar">
+<div class="user-info">
+<strong id="currentUserDisplay"></strong>
+<span id="adminBadge" class="admin-badge" style="display:none">АДМИН</span>
+<div style="font-size:12px;color:#aaa" id="userIdeologyDisplay"></div>
+</div>
+<button class="logout-btn" onclick="logout()">Выйти</button>
+</div>
+
+<div class="main-grid">
+
+<div class="block">
+<div class="block-title">💬 Общий чат</div>
+<div class="chat-box" id="chatContainer"></div>
+<div class="chat-input-row">
+<input type="text" id="chatInput" placeholder="Написать сообщение...">
+<button onclick="sendMessage()">Отправить</button>
+</div>
+</div>
+
+<div class="block">
+<div class="block-title">📰 Новости</div>
+<div id="adminNewsForm" style="display:none;margin-bottom:12px">
+<div class="input-group"><input type="text" id="newsTitle" placeholder="Заголовок новости"></div>
+<div class="input-group"><textarea id="newsText" rows="2" placeholder="Текст новости..."></textarea></div>
+<button class="btn btn-primary" onclick="publishNews()" style="padding:10px;font-size:13px">Опубликовать</button>
+</div>
+<div class="news-box" id="newsList"></div>
+</div>
+
+<div class="block">
+<div class="block-title">🗳️ Голосования</div>
+<div style="margin-bottom:10px">
+<div class="input-group"><input type="text" id="voteTopic" placeholder="Тема голосования"></div>
+<div class="input-group"><textarea id="voteDescription" rows="2" placeholder="Описание..."></textarea></div>
+<button class="btn btn-primary" onclick="proposeVote()" style="padding:10px;font-size:13px">Предложить голосование</button>
+</div>
+<div class="vote-box" id="activeVotes"></div>
+<div style="margin-top:10px;font-size:13px;color:#888">📜 История (завершённые):</div>
+<div class="vote-box" id="completedVotes" style="max-height:220px"></div>
+</div>
+
+<div class="block">
+<div class="block-title">🏛️ Зал Парламента</div>
+<div class="parl-seats" id="parliamentSeats"></div>
+<div class="parl-legend" id="ideologyLegend"></div>
+</div>
+
+<div class="block">
+<div class="block-title">📊 Распределение идеологий</div>
+<div class="chart-box"><canvas id="ideologyChart"></canvas></div>
+</div>
+
+<div class="block">
+<div class="block-title">👥 Участники</div>
+<div class="members-box" id="membersList"></div>
+</div>
+
+<div class="block admin-block" id="adminBlock" style="display:none">
+<div class="block-title">⚙️ Панель администратора</div>
+<h3 style="font-size:13px;color:#e74c3c;margin-bottom:8px">Ожидают одобрения:</h3>
+<div id="pendingVotes" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
+<h3 style="font-size:13px;color:#e74c3c;margin-bottom:8px">Апелляции:</h3>
+<div id="appealsList" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
+</div>
+
+</div>
+</div>
+
+<div id="dissatisfactionModal" class="modal">
+<div class="modal-content">
+<h3>Выразить недовольство</h3>
+<div class="input-group"><textarea id="dissatisfactionReason" rows="3" placeholder="Почему вы недовольны?"></textarea></div>
+<button class="btn btn-primary" onclick="submitDissatisfaction()" style="padding:10px;font-size:14px">Отправить</button>
+<button class="btn btn-secondary" onclick="closeModal()" style="padding:10px;font-size:14px">Отмена</button>
+</div>
+</div>
+
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyC8zFJXaKowD414wpQVdE3hOcJlQQzz47I",
+  authDomain:"pajje-512fe.firebaseapp.com",
+  databaseURL:"https://pajje-512fe-default-rtdb.firebaseio.com",
+  projectId:"pajje-512fe",
+  storageBucket:"pajje-512fe.firebasestorage.app",
+  messagingSenderId:"674587502902",
+  appId:"1:674587502902:web:cad6df7e71cf9e6dfcab97"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+const ROLE_PASSWORDS={admin:'01082025',player:'07112021'};
+const DAY_MS=24*60*60*1000;
+let currentUser=null,isAdmin=false,selectedIdeology=null,selectedRole=null,ideologyChart=null,currentDissatisfactionVoteId=null;
+const ideologyColors={'Модернисты':'#00bcd4','Реформисты':'#8bc34a','Либерализация':'#ffeb3b','Полное управление':'#607d8b','Консерв. демократы':'#3f51b5','Правые либералы':'#ff9800','Левые либералы':'#e91e63','Социал-демократы':'#f44336','Национал-демократы':'#795548','Левоцентристы':'#9c27b0','Правоэконом.':'#ffc107','Объединизм':'#009688'};
+
+document.querySelectorAll('.ideology-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.ideology-btn').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');selectedIdeology=this.dataset.ideology}));
+
+function selectRole(r){selectedRole=r;document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('role'+r.charAt(0).toUpperCase()+r.slice(1)).classList.add('selected');document.getElementById('rolePasswordGroup').style.display='block';document.getElementById('rolePasswordLabel').textContent=r==='admin'?'Пароль администратора:':'Пароль игрока:'}
+function showLogin(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('loginScreen').classList.add('active')}
+function showRegister(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('registerScreen').classList.add('active')}
+
+function login(){
+const u=document.getElementById('username').value.trim(),p=document.getElementById('password').value.trim(),e=document.getElementById('loginError');
+if(!u||!p){e.textContent='Заполните все поля';return}
+db.ref('v2_users/'+u).once('value').then(snap=>{
+const user=snap.val();
+if(user&&user.password===p){currentUser=user;isAdmin=user.isAdmin;enterMainScreen()}else{e.textContent='Неверное имя или пароль'}
+}).catch(err=>e.textContent='Ошибка: '+err.message);
+}
+
+function register(){
+const u=document.getElementById('regUsername').value.trim(),p=document.getElementById('regPassword').value.trim(),rp=document.getElementById('rolePassword').value.trim(),e=document.getElementById('registerError');
+if(!u||!p){e.textContent='Заполните имя и пароль';return}
+if(!selectedRole){e.textContent='Выберите роль';return}
+if(!rp){e.textContent='Введите пароль роли';return}
+if(!selectedIdeology){e.textContent='Выберите идеологию';return}
+if(rp!==ROLE_PASSWORDS[selectedRole]){e.textContent='Неверный пароль роли';return}
+db.ref('v2_users/'+u).once('value').then(snap=>{
+if(snap.exists()){e.textContent='Пользователь уже существует';return}
+const newUser={username:u,password:p,ideology:selectedIdeology,isAdmin:selectedRole==='admin',registeredAt:Date.now()};
+db.ref('v2_users/'+u).set(newUser).then(()=>{
+currentUser=newUser;isAdmin=newUser.isAdmin;enterMainScreen();
+});
+});
+}
+
+function enterMainScreen(){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('mainScreen').classList.add('active');
+document.getElementById('currentUserDisplay').textContent=currentUser.username;
+document.getElementById('userIdeologyDisplay').textContent=currentUser.ideology;
+document.getElementById('userIdeologyDisplay').style.color=ideologyColors[currentUser.ideology];
+if(isAdmin){
+document.getElementById('adminBadge').style.display='inline';
+document.getElementById('adminBlock').style.display='block';
+document.getElementById('adminNewsForm').style.display='block';
+}
+db.ref('v2_chat').limitToLast(100).on('child_added',snap=>addChatMessage(snap.val(),snap.key));
+db.ref('v2_news').on('child_added',()=>loadNews());
+db.ref('v2_news').on('child_removed',()=>loadNews());
+db.ref('v2_votes/active').on('value',snap=>loadActiveVotes(snap));
+db.ref('v2_votes/completed').on('value',snap=>loadCompletedVotes(snap));
+db.ref('v2_users').on('value',snap=>{loadParliamentDiagram(snap.val());updateChart(snap.val());loadMembers(snap.val())});
+if(isAdmin){
+db.ref('v2_votes/pending').on('value',snap=>loadPendingVotes(snap));
+db.ref('v2_appeals').on('value',snap=>loadAppeals(snap));
+}
+loadNews();
+}
+
+function logout(){
+db.ref('v2_chat').off();db.ref('v2_news').off();db.ref('v2_votes/active').off();db.ref('v2_votes/completed').off();db.ref('v2_users').off();
+if(isAdmin){db.ref('v2_votes/pending').off();db.ref('v2_appeals').off()}
+currentUser=null;isAdmin=false;selectedIdeology=null;selectedRole=null;
+document.getElementById('rolePasswordGroup').style.display='none';
+document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+document.getElementById('adminBlock').style.display='none';
+document.getElementById('adminBadge').style.display='none';
+document.getElementById('adminNewsForm').style.display='none';
+document.getElementById('chatContainer').innerHTML='';
+document.getElementById('newsList').innerHTML='';
+showLogin();
+}
+
+/* ===== ЧАТ (автоочистка 24ч) ===== */
+function sendMessage(){
+const i=document.getElementById('chatInput'),m=i.value.trim();if(!m)return;
+db.ref('v2_chat').push({username:currentUser.username,ideology:currentUser.ideology,message:m,timestamp:Date.now(),isAdmin});i.value='';
+}
+function addChatMessage(d,key){
+if(!d.timestamp)return;
+if(Date.now()-d.timestamp>DAY_MS){if(key)db.ref('v2_chat/'+key).remove();return}
+const ct=document.getElementById('chatContainer'),div=document.createElement('div');div.className='chat-msg';
+const col=ideologyColors[d.ideology]||'#fff';
+div.innerHTML=`<div class="uname" style="color:${col}">${d.username}${d.isAdmin?' <span class="admin-badge">АДМИН</span>':''} <span style="font-size:10px;color:#888">(${d.ideology})</span></div><div class="msg">${d.message}</div>`;
+ct.appendChild(div);ct.scrollTop=ct.scrollHeight;
+}
+
+/* ===== НОВОСТИ (автоочистка 24ч) ===== */
+function publishNews(){
+const t=document.getElementById('newsTitle').value.trim(),tx=document.getElementById('newsText').value.trim();
+if(!t||!tx){alert('Заполните заголовок и текст');return}
+db.ref('v2_news').push({title:t,text:tx,author:currentUser.username,timestamp:Date.now()});
+document.getElementById('newsTitle').value='';document.getElementById('newsText').value='';
+}
+function loadNews(){
+db.ref('v2_news').once('value').then(snap=>{
+const list=document.getElementById('newsList');list.innerHTML='';
+let hasNews=false;
+snap.forEach(child=>{
+const n=child.val(),key=child.key;
+if(Date.now()-n.timestamp>DAY_MS){db.ref('v2_news/'+key).remove();return}
+hasNews=true;
+const div=document.createElement('div');div.className='news-item';
+div.innerHTML=`<div class="ntitle">${n.title}</div><div class="ntext">${n.text}</div><div class="nmeta">📅 ${new Date(n.timestamp).toLocaleString('ru-RU')} • ${n.author}${n.author===currentUser.username?' <button class="del-news" onclick="deleteNews(\''+key+'\')">Удалить</button>':''}</div>`;
+list.appendChild(div);
+});
+if(!hasNews)list.innerHTML='<div style="color:#888;text-align:center;padding:20px;font-size:13px">Новостей пока нет</div>';
+});
+}
+function deleteNews(key){if(confirm('Удалить новость?'))db.ref('v2_news/'+key).remove()}
+
+/* ===== ПАРЛАМЕНТ = РЕАЛЬНЫЕ ЛЮДИ (из v2_users) ===== */
+function buildStatsFromUsers(users){
+users=users||{};const st={};
+Object.values(users).forEach(u=>{if(u&&u.ideology)st[u.ideology]=(st[u.ideology]||0)+1});
+return st;
+}
+function loadParliamentDiagram(users){
+const st=buildStatsFromUsers(users);
+const seats=document.getElementById('parliamentSeats'),lg=document.getElementById('ideologyLegend');
+seats.innerHTML='';lg.innerHTML='';
+const total=Object.values(st).reduce((a,b)=>a+b,0);
+if(total===0){seats.innerHTML='<div style="color:#888;padding:20px;text-align:center;font-size:13px">Парламент пуст</div>';return}
+Object.entries(st).forEach(([ideology,count])=>{for(let i=0;i<count;i++){const s=document.createElement('div');s.className='seat';s.style.background=ideologyColors[ideology]||'#888';const tp=document.createElement('div');tp.className='tooltip';tp.textContent=`${ideology} #${i+1}`;s.appendChild(tp);seats.appendChild(s)}});
+Object.entries(st).forEach(([ideology,count])=>{if(count>0){const it=document.createElement('div');it.className='leg-item';it.innerHTML=`<div class="leg-color" style="background:${ideologyColors[ideology]||'#888'}"></div><div class="leg-text">${ideology}</div><div class="leg-count">${count}</div>`;lg.appendChild(it)}});
+}
+
+/* ===== ГОЛОСОВАНИЯ ===== */
+function proposeVote(){
+const t=document.getElementById('voteTopic').value.trim(),d=document.getElementById('voteDescription').value.trim();
+if(!t||!d){alert('Заполните все поля');return}
+db.ref('v2_votes/pending/vote_'+Date.now()).set({topic:t,description:d,proposedBy:currentUser.username,ideology:currentUser.ideology,timestamp:Date.now(),status:'pending'});
+document.getElementById('voteTopic').value='';document.getElementById('voteDescription').value='';
+alert('Голосование отправлено администратору на одобрение');
+}
+
+function loadActiveVotes(snap){const a=document.getElementById('activeVotes');a.innerHTML='';snap.forEach(c=>a.appendChild(createVoteElement(c.val(),c.key,false)))}
+function loadCompletedVotes(snap){const c=document.getElementById('completedVotes');c.innerHTML='';snap.forEach(ch=>c.appendChild(createVoteElement(ch.val(),ch.key,true)))}
+
+function createVoteElement(vote,id,done){
+const div=document.createElement('div');div.className='vote-item';const col=ideologyColors[vote.ideology]||'#fff';
+div.innerHTML=`<div class="vtitle">${vote.topic}${done?'':`<span class="vote-status ${vote.status}">${getStatusText(vote.status)}</span>`}</div>
+<div class="vmeta">Предложил: <strong style="color:${col}">${vote.proposedBy}</strong> (${vote.ideology})</div>
+<div class="vdesc">${vote.description}</div>
+<div class="vcount">За: ${vote.votesFor||0} | Против: ${vote.votesAgainst||0}</div>`;
+
+if(done){
+// ИТОГ + кто как голосовал
+const forList=[],againstList=[];
+const vu=vote.votedUsers||{};
+Object.keys(vu).forEach(name=>{
+const ch=vu[name];
+if(ch==='against'||ch===true&&false){againstList.push(name)}
+else if(ch==='for'){forList.push(name)}
+else if(ch===true){forList.push(name)} // совместимость со старыми данными
+});
+const f=vote.votesFor||0,a=vote.votesAgainst||0;
+let resClass='draw',resText='Равный счёт / без решения';
+if(f>a){resClass='win';resText='✅ ПОБЕДА — одобрено ('+f+' за, '+a+' против)'}
+else if(a>f){resClass='lose';resText='❌ ОТКЛОНЕНО ('+f+' за, '+a+' против)'}
+div.innerHTML+=`<div class="history-result ${resClass}">${resText}</div>`;
+div.innerHTML+=`<div class="history-voters"><span class="hv-for">За: ${forList.length?forList.join(', '):'—'}</span><br><span class="hv-against">Против: ${againstList.length?againstList.join(', '):'—'}</span></div>`;
+return div;
+}
+
+if(vote.status==='approved'){
+const b=document.createElement('div');b.className='vote-btns';
+b.innerHTML=`<button class="btn-success" onclick="castVote('${id}','for')">За</button><button class="btn-danger" onclick="castVote('${id}','against')">Против</button>`;
+div.appendChild(b);
+const dbtn=document.createElement('button');dbtn.className='dissat-btn';dbtn.textContent='Недоволен';dbtn.onclick=()=>openDissatisfactionModal(id);div.appendChild(dbtn);
+if(isAdmin){
+const endBtn=document.createElement('button');endBtn.className='end-btn';endBtn.textContent='⏹ Завершить голосование';endBtn.onclick=()=>endVote(id);div.appendChild(endBtn);
+}
+}
+return div;
+}
+
+function endVote(id){
+if(!confirm('Завершить это голосование досрочно?'))return;
+db.ref('v2_votes/active/'+id).once('value').then(snap=>{
+const vote=snap.val();if(!vote)return;
+const ok=(vote.votesFor||0)>(vote.votesAgainst||0);
+db.ref('v2_votes/active/'+id).remove();
+db.ref('v2_votes/completed/'+id).set({...vote,status:ok?'approved':'rejected',completedAt:Date.now(),endedByAdmin:true});
+});
+}
+
+function getStatusText(s){return{pending:'Ожидает',approved:'Идёт',rejected:'Отклонено'}[s]||s}
+
+function castVote(id,choice){
+db.ref('v2_votes/active/'+id).once('value').then(snap=>{
+const vote=snap.val();if(!vote)return;
+if(vote.votedUsers&&vote.votedUsers[currentUser.username]){alert('Вы уже голосовали');return}
+const updates={};updates['votedUsers/'+currentUser.username]=choice;
+if(choice==='for')updates['votesFor']=(vote.votesFor||0)+1;else updates['votesAgainst']=(vote.votesAgainst||0)+1;
+db.ref('v2_votes/active/'+id).update(updates).then(()=>checkVoteResult(id,{...vote,...updates}));
+});
+}
+
+function checkVoteResult(id,vote){
+const tot=(vote.votesFor||0)+(vote.votesAgainst||0);
+if(tot>=3){
+const ok=(vote.votesFor||0)>(vote.votesAgainst||0);
+db.ref('v2_votes/active/'+id).remove();
+db.ref('v2_votes/completed/'+id).set({...vote,status:ok?'approved':'rejected',completedAt:Date.now()});
+}
+}
+
+function openDissatisfactionModal(id){currentDissatisfactionVoteId=id;document.getElementById('dissatisfactionModal').classList.add('active')}
+function closeModal(){document.getElementById('dissatisfactionModal').classList.remove('active');document.getElementById('dissatisfactionReason').value=''}
+function submitDissatisfaction(){
+const r=document.getElementById('dissatisfactionReason').value.trim();if(!r){alert('Укажите причину');return}
+db.ref('v2_appeals').push({voteId:currentDissatisfactionVoteId,username:currentUser.username,ideology:currentUser.ideology,reason:r,timestamp:Date.now()});
+closeModal();alert('Апелляция отправлена администратору');
+}
+
+/* ===== АДМИН ===== */
+function loadPendingVotes(snap){
+const c=document.getElementById('pendingVotes');c.innerHTML='';
+snap.forEach(child=>{
+const vote=child.val(),id=child.key,col=ideologyColors[vote.ideology]||'#fff';
+const d=document.createElement('div');d.className='vote-item';
+d.innerHTML=`<div class="vtitle">${vote.topic}</div><div class="vmeta">От: <strong style="color:${col}">${vote.proposedBy}</strong> (${vote.ideology})</div><div class="vdesc">${vote.description}</div><div class="vote-btns"><button class="btn-success" onclick="approveVote('${id}')">Одобрить</button><button class="btn-danger" onclick="rejectVote('${id}')">Отклонить</button></div>`;
+c.appendChild(d);
+});
+}
+
+// При одобрении нового — все старые активные уходят в ИСТОРИЮ с итогом
+function approveVote(id){
+db.ref('v2_votes/pending/'+id).once('value').then(snap=>{
+const newVote=snap.val();if(!newVote)return;
+db.ref('v2_votes/active').once('value').then(activeSnap=>{
+const oldChildren=[];
+activeSnap.forEach(child=>oldChildren.push({id:child.key,v:child.val()}));
+const moves={};
+oldChildren.forEach(o=>{
+const ok=(o.v.votesFor||0)>(o.v.votesAgainst||0);
+moves['v2_votes/completed/'+o.id]={...o.v,status:ok?'approved':'rejected',completedAt:Date.now(),autoEnded:true};
+});
+moves['v2_votes/active']=null;
+moves['v2_votes/pending/'+id]=null;
+moves['v2_votes/active/'+id]={...newVote,status:'approved',approvedAt:Date.now()};
+db.ref().update(moves);
+});
+});
+}
+
+function rejectVote(id){
+db.ref('v2_votes/pending/'+id).once('value').then(s=>{
+const v=s.val();if(v){db.ref('v2_votes/pending/'+id).remove();db.ref('v2_votes/completed/'+id).set({...v,status:'rejected',rejectedAt:Date.now()})}
+});
+}
+
+function loadAppeals(snap){
+const c=document.getElementById('appealsList');c.innerHTML='';
+snap.forEach(child=>{
+const ap=child.val(),id=child.key,col=ideologyColors[ap.ideology]||'#fff';
+const d=document.createElement('div');d.className='appeal-item';
+d.innerHTML=`<div class="aname" style="color:${col}">${ap.username} (${ap.ideology})</div><div class="areason">${ap.reason}</div><button class="btn-success" onclick="approveAppeal('${id}','${ap.voteId}')">Переголосование</button><button class="btn-danger" onclick="rejectAppeal('${id}')">Отклонить</button>`;
+c.appendChild(d);
+});
+}
+
+function approveAppeal(id,voteId){
+db.ref('v2_appeals').orderByChild('voteId').equalTo(voteId).once('value').then(snap=>{
+if(snap.numChildren()>=2){
+db.ref('v2_votes/completed/'+voteId).once('value').then(vs=>{
+const v=vs.val();if(v){
+db.ref('v2_votes/completed/'+voteId).remove();
+db.ref('v2_votes/active/'+voteId).set({...v,votesFor:0,votesAgainst:0,votedUsers:{},status:'approved',appealApproved:true});
+}
+});
+db.ref('v2_appeals/'+id).remove();alert('Переголосование разрешено');
+}else alert('Нужно минимум 2 недовольных (сейчас: '+snap.numChildren()+')');
+});
+}
+function rejectAppeal(id){db.ref('v2_appeals/'+id).remove()}
+
+/* ===== ГРАФИК = РЕАЛЬНЫЕ ЛЮДИ ===== */
+function updateChart(users){
+const st=buildStatsFromUsers(users);
+const ctx=document.getElementById('ideologyChart').getContext('2d');
+const labels=Object.keys(st),values=Object.values(st),colors=labels.map(l=>ideologyColors[l]||'#888');
+if(ideologyChart)ideologyChart.destroy();
+ideologyChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Депутатов',data:values,backgroundColor:colors,borderColor:colors,borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{color:'white',font:{size:10}}},x:{ticks:{color:'white',font:{size:9}}}},plugins:{legend:{labels:{color:'white',font:{size:10}}}}}});
+}
+function loadMembers(users){
+users=users||{};const c=document.getElementById('membersList');c.innerHTML='';
+Object.values(users).forEach(user=>{const col=ideologyColors[user.ideology]||'#fff';const d=document.createElement('div');d.className='member-card';d.style.borderLeftColor=col;d.innerHTML=`<div class="mname" style="color:${col}">${user.username}${user.isAdmin?' <span class="admin-badge">АДМИН</span>':''}</div><div class="mideol">${user.ideology}</div>`;c.appendChild(d)});
+}
+document.getElementById('chatInput').addEventListener('keypress',e=>{if(e.key==='Enter')sendMessage()});
+</script>
+</body>
+</html>
