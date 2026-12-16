@@ -55,14 +55,14 @@ h3{color:#ffd700;margin-bottom:12px;font-size:16px}
 .chat-container::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(100,200,255,.03) 2px,rgba(100,200,255,.03) 4px);pointer-events:none;z-index:1;animation:scanline 8s linear infinite}
 @keyframes scanline{0%{transform:translateY(0)}100%{transform:translateY(100%)}}
 .chat-box{height:100%;overflow-y:auto;position:relative;z-index:3;padding-right:5px}
-.chat-msg{margin-bottom:8px;padding:8px;padding-right:30px;border-radius:6px;background:rgba(100,149,237,.1);border:1px solid rgba(100,149,237,.2);animation:msgAppear .4s ease-out;position:relative}
+.chat-msg{margin-bottom:8px;padding:8px;padding-right:34px;border-radius:6px;background:rgba(100,149,237,.1);border:1px solid rgba(100,149,237,.2);animation:msgAppear .4s ease-out;position:relative}
 @keyframes msgAppear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .chat-msg.gold{background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.1));border:1px solid #ffd700}
 .chat-msg .uname{font-weight:bold;font-size:13px;margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .chat-msg .msg{color:#ddd;font-size:13px;white-space:pre-wrap;word-break:break-word}
 .chat-msg .msg-time{font-size:10px;color:#777;font-weight:normal}
-.chat-msg .del-msg{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:rgba(231,76,60,.3);border:none;color:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0;transition:.2s}
-.chat-msg .del-msg:hover{background:#e74c3c}
+.chat-msg .del-msg{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#e74c3c;border:2px solid #fff;color:#fff;cursor:pointer;font-size:16px;font-weight:bold;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5);transition:.2s;opacity:.9}
+.chat-msg .del-msg:hover{opacity:1;transform:scale(1.2);background:#c0392b}
 .chat-msg img,.chat-msg video{max-width:100%;max-height:200px;border-radius:6px;margin-top:5px;cursor:zoom-in}
 .chat-input-row{display:flex;gap:8px;align-items:center}
 .chat-input-row input[type=text]{flex:1;padding:10px;border:2px solid rgba(100,149,237,.3);border-radius:6px;background:rgba(10,20,50,.6);color:#fff;font-size:13px}
@@ -374,7 +374,6 @@ h3{color:#ffd700;margin-bottom:12px;font-size:16px}
   </div>
 </div>
 
-<!-- НОВОЕ: обязательное досье для игроков с пустым bio -->
 <div id="bioRequiredModal" class="modal">
   <div class="modal-content">
     <h3>📝 Заполните досье</h3>
@@ -451,7 +450,6 @@ function formatTime(ts){
   const d=new Date(ts);
   return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
-// НОВОЕ: проверка, что досье считается «пустым»
 function isBioEmpty(user){
   if(!user)return true;
   const b=(user.bio||'').trim();
@@ -527,7 +525,6 @@ function register(){
   if(!u||!p){e.textContent='Заполните имя и пароль';return}
   if(u.length<2){e.textContent='Имя слишком короткое';return}
   if(/[.#$\[\]\/]/.test(u)){e.textContent='Имя содержит запрещённые символы ( . # $ [ ] / )';return}
-  // НОВОЕ: обязательное досье при регистрации (для всех ролей)
   if(!bio||bio.length<BIO_MIN_LENGTH){
     e.textContent='Заполните досье о себе (минимум '+BIO_MIN_LENGTH+' символов)';
     return;
@@ -571,7 +568,7 @@ function logout(){
   showLogin();
 }
 
-// ============ НОВОЕ: ОБЯЗАТЕЛЬНОЕ ДОСЬЕ ============
+// ============ ОБЯЗАТЕЛЬНОЕ ДОСЬЕ ============
 function showBioRequiredModal(){
   const input=document.getElementById('bioRequiredInput');
   input.value='';
@@ -663,7 +660,6 @@ function enterMainScreen(){
   attachListeners();
   loadNews();
 
-  // НОВОЕ: обязательное досье для не-админов
   if(!isAdmin && isBioEmpty(currentUser)){
     showBioRequiredModal();
   }
@@ -796,12 +792,17 @@ function sendMessage(){
   }
 }
 
+// ИСПРАВЛЕНО: вставка по timestamp (старые сообщения не падают вниз)
 function addChatMessage(d,key){
   const ct=document.getElementById('chatContainer');
   const wasAtBottom=ct.scrollHeight-ct.scrollTop-ct.clientHeight<50;
+  const prevScrollTop=ct.scrollTop;
+  const prevScrollHeight=ct.scrollHeight;
+
   const div=document.createElement('div');
   div.className='chat-msg'+(d.isGold?' gold':'');
   div.dataset.key=key;
+  div.dataset.timestamp=d.timestamp;
 
   const col=ideologyColors[d.ideology]||'#fff';
   const adminTag=d.isAdmin?' <span class="admin-badge">АДМИН</span>':'';
@@ -820,23 +821,47 @@ function addChatMessage(d,key){
   }
   div.innerHTML=content;
 
-  const canDelete=isAdmin||(currentUser&&d.username===currentUser.username);
+  const isOwnMessage=currentUser&&d.username===currentUser.username;
+  const canDelete=isAdmin||isOwnMessage;
   if(canDelete&&key){
     const btn=document.createElement('button');
     btn.className='del-msg';
     btn.textContent='×';
-    btn.title='Удалить сообщение';
+    btn.title=(isAdmin&&!isOwnMessage)?'Удалить чужое сообщение (админ)':'Удалить своё сообщение';
     btn.onclick=()=>deleteChatMessage(key);
     div.appendChild(btn);
   }
 
-  ct.appendChild(div);
+  // Вставляем в правильную позицию по timestamp
+  let insertBeforeEl=null;
+  for(const child of ct.children){
+    const childTs=Number(child.dataset.timestamp)||0;
+    if(childTs>d.timestamp){
+      insertBeforeEl=child;
+      break;
+    }
+  }
+
+  if(insertBeforeEl){
+    ct.insertBefore(div,insertBeforeEl);
+    if(!wasAtBottom){
+      ct.scrollTop=prevScrollTop+(ct.scrollHeight-prevScrollHeight);
+    }
+  }else{
+    ct.appendChild(div);
+  }
+
   if(wasAtBottom)ct.scrollTop=ct.scrollHeight;
 }
 
 function removeChatMessage(key){
-  const el=document.querySelector('.chat-msg[data-key="'+key+'"]');
-  if(el)el.remove();
+  const ct=document.getElementById('chatContainer');
+  for(const el of ct.children){
+    if(el.dataset.key===key){
+      el.remove();
+      return;
+    }
+  }
 }
 
 function deleteChatMessage(key){
@@ -974,7 +999,7 @@ function loadActiveVotes(snap){
   if(count===0)a.innerHTML='<div class="empty-state">Нет активных решений</div>';
 }
 
-// НОВОЕ: автоочистка архива старше 24ч
+// АВТООЧИСТКА: удаляем архив старше 24ч одним batch-запросом
 function loadCompletedVotes(snap){
   const c=document.getElementById('completedVotes');
   c.innerHTML='';
@@ -990,7 +1015,6 @@ function loadCompletedVotes(snap){
     }
     items.push({key:ch.key,val:v});
   });
-  // Удаляем просроченные одним batch-запросом
   if(toDelete.length>0){
     const updates={};
     toDelete.forEach(k=>{updates[k]=null});
@@ -1120,7 +1144,7 @@ function castVote(id,choice){
   });
 }
 
-// ============ НОВОЕ: ОЧИСТКА ИСТОРИИ ГОЛОСОВАНИЙ (АДМИН) ============
+// ============ ОЧИСТКА ИСТОРИИ ГОЛОСОВАНИЙ (АДМИН) ============
 function clearVoteHistory(){
   if(!isAdmin){alert('Только администратор');return}
   if(!confirm('Удалить ВСЮ историю голосований?\n\nЭто действие необратимо. Все завершённые голосования будут удалены.'))return;
