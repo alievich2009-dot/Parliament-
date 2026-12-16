@@ -1,67 +1,86 @@
-<!-- Built with iappyxOS — https://github.com/iappyx/iappyxOS -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Симулятор Парламента</title>
+<title>Защищённая Сеть</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-body{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;color:#fff}
+body{background:linear-gradient(-45deg,#0a0e27,#1a1f3a,#0f1629,#162040,#0d1230);background-size:400% 400%;animation:gradientBG 15s ease infinite;min-height:100vh;color:#fff}
+@keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .screen{display:none;padding:20px;max-width:1200px;margin:0 auto;animation:fadeIn .5s}
 .screen.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 h1{text-align:center;margin-bottom:20px;color:#ffd700;font-size:28px;text-shadow:0 0 20px rgba(255,215,0,.5)}
 h2{text-align:center;margin-bottom:15px;color:#ffd700;font-size:20px}
 h3{color:#ffd700;margin-bottom:12px;font-size:16px}
 .input-group{margin-bottom:15px}
 .input-group label{display:block;margin-bottom:6px;color:#ccc;font-size:14px}
-.input-group input,.input-group textarea{width:100%;padding:12px;border:2px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;transition:.3s}
-.input-group input:focus,.input-group textarea:focus{outline:none;border-color:#ffd700;box-shadow:0 0 10px rgba(255,215,0,.3)}
+.input-group input,.input-group textarea,.input-group select{width:100%;padding:12px;border:2px solid rgba(100,150,255,.2);border-radius:8px;background:rgba(10,20,50,.6);color:#fff;font-size:14px;transition:.3s}
+.input-group input:focus,.input-group textarea:focus,.input-group select:focus{outline:none;border-color:#6495ed;box-shadow:0 0 15px rgba(100,149,237,.5)}
 .btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;transition:.3s;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
 .btn-primary{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#000}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(255,215,0,.5)}
-.btn-secondary{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.2)}
+.btn-secondary{background:rgba(100,149,237,.2);color:#fff;border:2px solid rgba(100,149,237,.4)}
 .btn-danger{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff}
 .btn-success{background:linear-gradient(135deg,#27ae60,#229954);color:#fff}
+.btn-info{background:linear-gradient(135deg,#3498db,#2980b9);color:#fff}
+.btn-warning{background:linear-gradient(135deg,#f39c12,#e67e22);color:#000}
+.btn-purple{background:linear-gradient(135deg,#9b59b6,#8e44ad);color:#fff}
 .ideology-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:20px}
 .ideology-btn{padding:12px;border:3px solid transparent;border-radius:10px;cursor:pointer;font-weight:bold;text-align:center;transition:.3s;color:#fff;text-shadow:1px 1px 3px rgba(0,0,0,.7);font-size:13px}
 .ideology-btn:hover{transform:scale(1.05)}
 .ideology-btn.selected{border-color:#fff;box-shadow:0 0 20px rgba(255,255,255,.5);transform:scale(1.05)}
 .error-message{color:#e74c3c;text-align:center;margin-top:10px;font-weight:bold}
 .role-selector{display:flex;gap:10px;margin-bottom:15px}
-.role-btn{flex:1;padding:15px;border:3px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font-weight:bold;text-align:center;transition:.3s}
+.role-btn{flex:1;padding:15px;border:3px solid rgba(100,149,237,.3);border-radius:10px;background:rgba(10,20,50,.5);color:#fff;cursor:pointer;font-weight:bold;text-align:center;transition:.3s}
 .role-btn.selected{border-color:#ffd700;background:rgba(255,215,0,.2);box-shadow:0 0 15px rgba(255,215,0,.3)}
-.user-bar{background:rgba(255,255,255,.08);padding:15px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,.1);flex-wrap:wrap;gap:10px}
-.user-bar .user-info{display:flex;align-items:center;gap:10px}
+.user-bar{background:rgba(10,20,50,.7);padding:15px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(100,149,237,.3);flex-wrap:wrap;gap:10px;backdrop-filter:blur(10px)}
+.user-bar .user-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .user-bar strong{font-size:18px}
 .admin-badge{background:linear-gradient(135deg,#e74c3c,#c0392b);padding:4px 10px;border-radius:5px;font-size:10px;font-weight:bold}
-.logout-btn{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:8px 15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:13px}
+.user-bar-btns{display:flex;gap:8px;align-items:center}
+.logout-btn,.pwd-btn{color:#fff;padding:8px 15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:13px}
+.logout-btn{background:linear-gradient(135deg,#e74c3c,#c0392b)}
+.pwd-btn{background:linear-gradient(135deg,#3498db,#2980b9)}
 .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-@media(max-width:768px){.main-grid{grid-template-columns:1fr}}
-.block{background:rgba(255,255,255,.05);border-radius:12px;padding:15px;border:1px solid rgba(255,255,255,.1)}
-.block-title{color:#ffd700;font-size:16px;font-weight:bold;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:8px}
-.chat-box{height:300px;overflow-y:auto;background:rgba(0,0,0,.3);border-radius:8px;padding:10px;margin-bottom:10px}
-.chat-msg{margin-bottom:8px;padding:8px;border-radius:6px;background:rgba(255,255,255,.08)}
-.chat-msg .uname{font-weight:bold;font-size:13px;margin-bottom:3px}
-.chat-msg .msg{color:#ddd;font-size:13px}
-.chat-input-row{display:flex;gap:8px}
-.chat-input-row input{flex:1;padding:10px;border:2px solid rgba(255,255,255,.1);border-radius:6px;background:rgba(255,255,255,.05);color:#fff;font-size:13px}
-.chat-input-row button{padding:10px 15px;background:linear-gradient(135deg,#ffd700,#ff8c00);border:none;border-radius:6px;cursor:pointer;font-weight:bold;color:#000;font-size:13px}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr}.chat-container{height:300px!important}}
+.block{background:rgba(10,20,50,.6);border-radius:12px;padding:15px;border:1px solid rgba(100,149,237,.2);backdrop-filter:blur(10px);animation:slideIn .5s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.block-title{color:#ffd700;font-size:16px;font-weight:bold;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(100,149,237,.3);display:flex;align-items:center;gap:8px}
+.chat-container{position:relative;height:400px;overflow:hidden;background:rgba(0,10,30,.8);border-radius:8px;padding:10px;margin-bottom:10px;border:1px solid rgba(100,200,255,.3)}
+.chat-container::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(100,200,255,.03) 2px,rgba(100,200,255,.03) 4px);pointer-events:none;z-index:1;animation:scanline 8s linear infinite}
+@keyframes scanline{0%{transform:translateY(0)}100%{transform:translateY(100%)}}
+.chat-box{height:100%;overflow-y:auto;position:relative;z-index:3;padding-right:5px}
+.chat-msg{margin-bottom:8px;padding:8px;padding-right:30px;border-radius:6px;background:rgba(100,149,237,.1);border:1px solid rgba(100,149,237,.2);animation:msgAppear .4s ease-out;position:relative}
+@keyframes msgAppear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.chat-msg.gold{background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.1));border:1px solid #ffd700}
+.chat-msg .uname{font-weight:bold;font-size:13px;margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chat-msg .msg{color:#ddd;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.chat-msg .msg-time{font-size:10px;color:#777;font-weight:normal}
+.chat-msg .del-msg{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:rgba(231,76,60,.3);border:none;color:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0;transition:.2s}
+.chat-msg .del-msg:hover{background:#e74c3c}
+.chat-msg img,.chat-msg video{max-width:100%;max-height:200px;border-radius:6px;margin-top:5px;cursor:zoom-in}
+.chat-input-row{display:flex;gap:8px;align-items:center}
+.chat-input-row input[type=text]{flex:1;padding:10px;border:2px solid rgba(100,149,237,.3);border-radius:6px;background:rgba(10,20,50,.6);color:#fff;font-size:13px}
+.chat-input-row button{padding:10px 15px;background:linear-gradient(135deg,#6495ed,#4169e1);border:none;border-radius:6px;cursor:pointer;font-weight:bold;color:#fff;font-size:13px}
+.file-btn{padding:10px;background:rgba(100,149,237,.2);border:2px solid rgba(100,149,237,.4);border-radius:6px;cursor:pointer;color:#6495ed;font-size:13px}
+.file-preview{margin-top:10px;padding:8px;background:rgba(100,149,237,.1);border-radius:6px;position:relative;font-size:12px;color:#aaa}
+.file-preview button{background:#e74c3c;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:11px;margin-left:8px}
 .news-box{max-height:300px;overflow-y:auto}
 .news-item{background:linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,140,0,.05));border:1px solid rgba(255,215,0,.3);border-radius:8px;padding:12px;margin-bottom:10px;border-left:3px solid #ffd700}
-.news-item .ntitle{font-size:15px;font-weight:bold;color:#ffd700;margin-bottom:5px}
-.news-item .ntext{color:#ddd;font-size:13px;line-height:1.4;margin-bottom:5px}
+.news-item .ntitle{font-size:15px;font-weight:bold;color:#ffd700;margin-bottom:5px;word-break:break-word}
+.news-item .ntext{color:#ddd;font-size:13px;line-height:1.4;margin-bottom:5px;white-space:pre-wrap;word-break:break-word}
 .news-item .nmeta{font-size:11px;color:#888}
 .news-item .del-news{background:#e74c3c;color:#fff;border:none;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-left:8px}
 .vote-box{max-height:340px;overflow-y:auto}
-.vote-item{background:rgba(255,255,255,.08);padding:12px;border-radius:8px;margin-bottom:10px;border-left:3px solid #ffd700}
-.vote-item .vtitle{font-weight:bold;font-size:14px;color:#ffd700;margin-bottom:5px}
+.vote-item{background:rgba(100,149,237,.1);padding:12px;border-radius:8px;margin-bottom:10px;border-left:3px solid #ffd700}
+.vote-item .vtitle{font-weight:bold;font-size:14px;color:#ffd700;margin-bottom:5px;word-break:break-word}
 .vote-item .vmeta{color:#aaa;font-size:12px;margin-bottom:5px}
-.vote-item .vdesc{font-size:13px;color:#ddd;margin-bottom:8px}
+.vote-item .vdesc{font-size:13px;color:#ddd;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
 .vote-item .vcount{font-size:12px;color:#888;margin-bottom:6px}
 .vote-btns{display:flex;gap:8px;margin-top:8px}
 .vote-btns button{flex:1;padding:8px;border:none;border-radius:5px;cursor:pointer;font-weight:bold;font-size:12px;color:#fff}
@@ -69,163 +88,313 @@ h3{color:#ffd700;margin-bottom:12px;font-size:16px}
 .vote-status.pending{background:#f39c12;color:#000}
 .vote-status.approved{background:#27ae60}
 .vote-status.rejected{background:#e74c3c}
+.voted-info{margin-top:8px;padding:6px;border-radius:5px;background:rgba(100,149,237,.2);text-align:center;font-size:12px;font-weight:bold}
 .dissat-btn{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:6px 12px;border:none;border-radius:5px;cursor:pointer;font-size:11px;font-weight:bold;margin-top:8px;width:100%}
 .end-btn{background:linear-gradient(135deg,#f39c12,#e67e22);color:#000;padding:6px 12px;border:none;border-radius:5px;cursor:pointer;font-size:11px;font-weight:bold;margin-top:8px;width:100%}
 .history-result{font-size:13px;font-weight:bold;padding:6px 10px;border-radius:5px;margin-top:8px;text-align:center}
 .history-result.win{background:rgba(39,174,96,.3);color:#2ecc71}
 .history-result.lose{background:rgba(231,76,60,.3);color:#e74c3c}
 .history-result.draw{background:rgba(149,165,166,.3);color:#bdc3c7}
-.history-voters{font-size:12px;margin-top:6px;line-height:1.5}
+.history-voters{font-size:12px;margin-top:6px;line-height:1.5;word-break:break-word}
 .history-voters .hv-for{color:#2ecc71}
 .history-voters .hv-against{color:#e74c3c}
-.parl-seats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:15px;background:rgba(0,0,0,.3);border-radius:8px;margin-bottom:10px;min-height:80px}
-.seat{width:40px;height:40px;border-radius:6px;border:2px solid rgba(255,255,255,.3);transition:.3s;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.empty-state{color:#888;text-align:center;padding:20px;font-size:13px;font-style:italic}
+.parl-seats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:15px;background:rgba(0,10,30,.5);border-radius:8px;margin-bottom:10px;min-height:80px}
+.seat{width:40px;height:40px;border-radius:6px;border:2px solid rgba(100,149,237,.4);transition:.3s;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .seat:hover{transform:scale(1.15);z-index:10;border-color:#fff}
 .seat .tooltip{display:none;position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;white-space:nowrap;z-index:100}
 .seat:hover .tooltip{display:block}
 .parl-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
-.leg-item{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(255,255,255,.05);border-radius:5px;font-size:11px}
-.leg-color{width:16px;height:16px;border-radius:3px;border:1px solid rgba(255,255,255,.3)}
+.leg-item{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(100,149,237,.1);border-radius:5px;font-size:11px}
+.leg-color{width:16px;height:16px;border-radius:3px;border:1px solid rgba(100,149,237,.4)}
 .leg-text{color:#ddd;flex:1}
 .leg-count{font-weight:bold;color:#ffd700;font-size:13px}
 .chart-box{height:200px}
 .members-box{max-height:200px;overflow-y:auto}
-.member-card{background:rgba(255,255,255,.08);padding:8px 10px;border-radius:6px;margin-bottom:6px;border-left:3px solid;font-size:13px}
-.member-card .mname{font-weight:bold}
+.member-card{background:rgba(100,149,237,.1);padding:8px 10px;border-radius:6px;margin-bottom:6px;border-left:3px solid;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.member-card .mname{font-weight:bold;word-break:break-word}
 .member-card .mideol{font-size:11px;color:#aaa}
+.member-card .mbalance{font-weight:bold;color:#2ecc71;font-size:12px}
 .admin-block{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3)}
 .admin-block .block-title{color:#e74c3c}
-.appeal-item{background:rgba(255,255,255,.08);padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #e74c3c;font-size:12px}
+.appeal-item{background:rgba(231,76,60,.1);padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #e74c3c;font-size:12px}
 .appeal-item .aname{font-weight:bold;margin-bottom:4px}
-.appeal-item .areason{color:#ddd;margin-bottom:6px}
+.appeal-item .areason{color:#ddd;margin-bottom:6px;white-space:pre-wrap;word-break:break-word}
 .appeal-item button{padding:5px 10px;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:bold;color:#fff;margin-right:5px}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:1000;justify-content:center;align-items:center}
 .modal.active{display:flex}
-.modal-content{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:25px;border-radius:15px;max-width:400px;width:90%;border:2px solid rgba(255,215,0,.3)}
+.modal-content{background:linear-gradient(135deg,#0a0e27,#1a1f3a);padding:25px;border-radius:15px;max-width:500px;width:90%;border:2px solid rgba(100,149,237,.5);max-height:80vh;overflow-y:auto}
 .modal-content h3{margin-bottom:15px}
+.balance-display{background:linear-gradient(135deg,rgba(46,204,113,.2),rgba(39,174,96,.1));border:2px solid #2ecc71;border-radius:12px;padding:15px;text-align:center}
+.balance-display .balance-label{font-size:12px;color:#aaa;margin-bottom:5px}
+.balance-display .balance-amount{font-size:28px;font-weight:bold;color:#2ecc71;text-shadow:0 0 10px rgba(46,204,113,.5)}
+.budget-display{background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,140,0,.1));border:2px solid #ffd700;border-radius:12px;padding:15px;text-align:center;margin-bottom:15px}
+.budget-display .budget-label{font-size:12px;color:#aaa;margin-bottom:5px}
+.budget-display .budget-amount{font-size:28px;font-weight:bold;color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,.5)}
+.economy-slider{width:100%;margin:15px 0}
+.economy-slider input[type=range]{width:100%;height:8px;border-radius:5px;background:linear-gradient(to right,#e74c3c,#f39c12,#2ecc71);outline:none;-webkit-appearance:none}
+.economy-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.economy-labels{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:5px}
+.pay-deputy-form,.shop-item{background:rgba(100,149,237,.1);padding:12px;border-radius:8px;margin-bottom:10px}
+.shop-item{border-left:3px solid #9b59b6}
+.shop-item .shop-title{font-weight:bold;color:#9b59b6;margin-bottom:5px}
+.shop-item .shop-desc{font-size:12px;color:#aaa;margin-bottom:8px}
+.shop-item .shop-price{font-weight:bold;color:#2ecc71;margin-bottom:8px}
+.dossier-modal{max-width:700px}
+.dossier-doc{background:linear-gradient(135deg,#f5f1e8,#e8e0d0);color:#2c1810;padding:30px;border-radius:5px;margin-bottom:15px;border:2px solid #8b7355;box-shadow:0 5px 20px rgba(0,0,0,.5);position:relative;font-family:'Georgia',serif}
+.dossier-doc::before{content:'СЕКРЕТНО';position:absolute;top:10px;right:10px;background:#c0392b;color:#fff;padding:3px 10px;font-size:10px;font-weight:bold;letter-spacing:2px;transform:rotate(15deg);font-family:'Courier New',monospace}
+.dossier-doc .doc-header{text-align:center;border-bottom:2px solid #8b7355;padding-bottom:15px;margin-bottom:20px}
+.dossier-doc .doc-header h2{color:#2c1810;font-size:24px;letter-spacing:3px;margin-bottom:5px;text-shadow:none}
+.dossier-doc .doc-header .doc-sub{color:#5a4030;font-size:12px;letter-spacing:2px}
+.dossier-doc .doc-field{margin-bottom:15px;padding-bottom:10px;border-bottom:1px dashed #8b7355}
+.dossier-doc .doc-field-label{font-size:11px;color:#8b7355;text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;font-family:'Courier New',monospace}
+.dossier-doc .doc-field-value{font-size:16px;color:#2c1810;font-weight:bold;word-break:break-word}
+.dossier-doc .doc-bio{background:rgba(139,115,85,.1);padding:15px;border-left:4px solid #8b7355;margin-top:15px;font-style:italic;line-height:1.6;color:#3a2820;white-space:pre-wrap;word-break:break-word}
+.dossier-doc .doc-stamp{text-align:right;margin-top:20px;font-size:11px;color:#8b7355;font-family:'Courier New',monospace}
+.dossier-list-item{background:rgba(100,149,237,.1);padding:12px;border-radius:8px;margin-bottom:10px;border-left:3px solid #ffd700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:.3s;gap:10px}
+.dossier-list-item:hover{background:rgba(100,149,237,.2);transform:translateX(5px)}
+.dossier-list-item .dli-name{font-weight:bold;color:#ffd700}
+.dossier-list-item .dli-spec{font-size:12px;color:#aaa}
+.dossier-list-item .dli-btn{background:#6495ed;color:#fff;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;font-size:12px}
+#offlineBanner{display:none;position:fixed;top:0;left:0;right:0;background:#e74c3c;color:#fff;text-align:center;padding:8px;z-index:9999;font-weight:bold;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.required-star{color:#e74c3c;font-weight:bold}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr}.dossier-doc{padding:20px}}
 </style>
 </head>
 <body>
 
+<div id="offlineBanner">⚠️ Нет соединения с сервером</div>
+
 <div id="loginScreen" class="screen active">
-<h1>🏛️ Вход в Совет</h1>
-<div class="input-group"><label>Имя пользователя:</label><input type="text" id="username" placeholder="Введите имя"></div>
-<div class="input-group"><label>Пароль:</label><input type="password" id="password" placeholder="Введите пароль"></div>
-<button class="btn btn-primary" onclick="login()">Войти</button>
-<button class="btn btn-secondary" onclick="showRegister()">Регистрация</button>
-<div id="loginError" class="error-message"></div>
+  <h1>🔐 ВХОД В СЕТЬ</h1>
+  <div class="input-group"><label>Имя пользователя:</label><input type="text" id="username" placeholder="Введите имя" autocomplete="username"></div>
+  <div class="input-group"><label>Пароль:</label><input type="password" id="password" placeholder="Введите пароль" autocomplete="current-password"></div>
+  <label style="color:#aaa;font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:15px">
+    <input type="checkbox" id="rememberMe" checked> Запомнить меня
+  </label>
+  <button class="btn btn-primary" onclick="login()">Войти</button>
+  <button class="btn btn-secondary" onclick="showRegister()">Регистрация</button>
+  <div id="loginError" class="error-message"></div>
 </div>
 
 <div id="registerScreen" class="screen">
-<h1>🏛️ Регистрация</h1>
-<div class="input-group"><label>Имя пользователя:</label><input type="text" id="regUsername" placeholder="Введите имя"></div>
-<div class="input-group"><label>Пароль:</label><input type="password" id="regPassword" placeholder="Введите пароль"></div>
-<h3 style="margin-bottom:10px">Выберите роль:</h3>
-<div class="role-selector">
-<div class="role-btn" onclick="selectRole('player')" id="rolePlayer">👤 Игрок</div>
-<div class="role-btn" onclick="selectRole('admin')" id="roleAdmin">👑 Администратор</div>
-</div>
-<div class="input-group" id="rolePasswordGroup" style="display:none"><label id="rolePasswordLabel">Пароль роли:</label><input type="password" id="rolePassword" placeholder="Введите пароль роли"></div>
-<h2>Выберите вашу идеологию:</h2>
-<div class="ideology-grid">
-<div class="ideology-btn" style="background:#00bcd4" data-ideology="Модернисты">Модернисты</div>
-<div class="ideology-btn" style="background:#8bc34a" data-ideology="Реформисты">Реформисты</div>
-<div class="ideology-btn" style="background:#ffeb3b;color:#000" data-ideology="Либерализация">Либерализация</div>
-<div class="ideology-btn" style="background:#607d8b" data-ideology="Полное управление">Полное управление</div>
-<div class="ideology-btn" style="background:#3f51b5" data-ideology="Консерв. демократы">Консерв. демократы</div>
-<div class="ideology-btn" style="background:#ff9800" data-ideology="Правые либералы">Правые либералы</div>
-<div class="ideology-btn" style="background:#e91e63" data-ideology="Левые либералы">Левые либералы</div>
-<div class="ideology-btn" style="background:#f44336" data-ideology="Социал-демократы">Социал-демократы</div>
-<div class="ideology-btn" style="background:#795548" data-ideology="Национал-демократы">Национал-демократы</div>
-<div class="ideology-btn" style="background:#9c27b0" data-ideology="Левоцентристы">Левоцентристы</div>
-<div class="ideology-btn" style="background:#ffc107;color:#000" data-ideology="Правоэконом.">Правоэконом.</div>
-<div class="ideology-btn" style="background:#009688" data-ideology="Объединизм">Объединизм</div>
-</div>
-<button class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
-<button class="btn btn-secondary" onclick="showLogin()">Назад</button>
-<div id="registerError" class="error-message"></div>
+  <h1>📋 Регистрация</h1>
+  <div class="input-group"><label>Имя пользователя:</label><input type="text" id="regUsername" placeholder="Введите имя" maxlength="30" autocomplete="username"></div>
+  <div class="input-group"><label>Пароль:</label><input type="password" id="regPassword" placeholder="Введите пароль" autocomplete="new-password"></div>
+  <div class="input-group">
+    <label>📝 Досье о себе <span class="required-star">*</span> (обязательно, видит только админ):</label>
+    <textarea id="regBio" rows="4" placeholder="Расскажите о себе... (минимум 10 символов)" maxlength="500" required></textarea>
+  </div>
+  <h3 style="margin-bottom:10px">Выберите роль:</h3>
+  <div class="role-selector">
+    <div class="role-btn" onclick="selectRole('player')" id="rolePlayer">👤 Игрок</div>
+    <div class="role-btn" onclick="selectRole('admin')" id="roleAdmin">👑 Администратор</div>
+  </div>
+  <div class="input-group" id="rolePasswordGroup" style="display:none"><label id="rolePasswordLabel">Пароль роли:</label><input type="password" id="rolePassword" placeholder="Введите пароль роли"></div>
+  <h2>Выберите вашу идеологию:</h2>
+  <div class="ideology-grid">
+    <div class="ideology-btn" style="background:#00bcd4" data-ideology="Модернисты">Модернисты</div>
+    <div class="ideology-btn" style="background:#8bc34a" data-ideology="Реформисты">Реформисты</div>
+    <div class="ideology-btn" style="background:#ffeb3b;color:#000" data-ideology="Либерализация">Либерализация</div>
+    <div class="ideology-btn" style="background:#607d8b" data-ideology="Полное управление">Полное управление</div>
+    <div class="ideology-btn" style="background:#3f51b5" data-ideology="Консерв. демократы">Консерв. демократы</div>
+    <div class="ideology-btn" style="background:#ff9800" data-ideology="Правые либералы">Правые либералы</div>
+    <div class="ideology-btn" style="background:#e91e63" data-ideology="Левые либералы">Левые либералы</div>
+    <div class="ideology-btn" style="background:#f44336" data-ideology="Социал-демократы">Социал-демократы</div>
+    <div class="ideology-btn" style="background:#795548" data-ideology="Национал-демократы">Национал-демократы</div>
+    <div class="ideology-btn" style="background:#9c27b0" data-ideology="Левоцентристы">Левоцентристы</div>
+    <div class="ideology-btn" style="background:#ffc107;color:#000" data-ideology="Правоэконом.">Правоэконом.</div>
+    <div class="ideology-btn" style="background:#009688" data-ideology="Объединизм">Объединизм</div>
+  </div>
+  <button class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
+  <button class="btn btn-secondary" onclick="showLogin()">Назад</button>
+  <div id="registerError" class="error-message"></div>
 </div>
 
 <div id="mainScreen" class="screen">
-<div class="user-bar">
-<div class="user-info">
-<strong id="currentUserDisplay"></strong>
-<span id="adminBadge" class="admin-badge" style="display:none">АДМИН</span>
-<div style="font-size:12px;color:#aaa" id="userIdeologyDisplay"></div>
-</div>
-<button class="logout-btn" onclick="logout()">Выйти</button>
+  <div class="user-bar">
+    <div class="user-info">
+      <strong id="currentUserDisplay"></strong>
+      <span id="adminBadge" class="admin-badge" style="display:none">АДМИН</span>
+      <div style="font-size:12px;color:#aaa" id="userIdeologyDisplay"></div>
+    </div>
+    <div class="balance-display" style="margin:0;padding:10px 15px">
+      <div class="balance-label">💰 Баланс</div>
+      <div class="balance-amount" id="userBalance">0 ₽</div>
+    </div>
+    <div class="user-bar-btns">
+      <button class="pwd-btn" onclick="openChangePassword()" title="Сменить пароль">🔑</button>
+      <button class="logout-btn" onclick="logout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="block">
+      <div class="block-title">💬 Защищённый чат</div>
+      <div class="chat-container"><div class="chat-box" id="chatContainer"></div></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Написать сообщение..." maxlength="1000">
+        <label class="file-btn">📎<input type="file" id="fileInput" accept="image/*,video/*" style="display:none" onchange="handleFileSelect(event)"></label>
+        <button onclick="sendMessage()">Отправить</button>
+      </div>
+      <div style="margin-top:10px">
+        <label style="font-size:12px;color:#aaa;display:flex;align-items:center;gap:5px">
+          <input type="checkbox" id="goldMessage"> ✨ Золотое сообщение (100 ₽)
+        </label>
+      </div>
+      <div id="filePreview"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">📰 Сводки</div>
+      <div id="adminNewsForm" style="display:none;margin-bottom:12px">
+        <div class="input-group"><input type="text" id="newsTitle" placeholder="Заголовок" maxlength="100"></div>
+        <div class="input-group"><textarea id="newsText" rows="2" placeholder="Текст..." maxlength="1000"></textarea></div>
+        <button class="btn btn-primary" onclick="publishNews()" style="padding:10px;font-size:13px">Опубликовать</button>
+      </div>
+      <div class="news-box" id="newsList"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">🗳️ Решения</div>
+      <div style="margin-bottom:10px">
+        <div class="input-group"><input type="text" id="voteTopic" placeholder="Тема решения" maxlength="100"></div>
+        <div class="input-group"><textarea id="voteDescription" rows="2" placeholder="Описание..." maxlength="500"></textarea></div>
+        <button class="btn btn-primary" onclick="proposeVote()" style="padding:10px;font-size:13px">Предложить решение</button>
+        <div style="margin-top:8px">
+          <label style="font-size:12px;color:#aaa;display:flex;align-items:center;gap:5px">
+            <input type="checkbox" id="urgentVote"> ⚡ Срочное (1000 ₽)
+          </label>
+        </div>
+      </div>
+      <div class="vote-box" id="activeVotes"></div>
+      <div style="margin-top:10px;font-size:13px;color:#888">📜 Архив (хранится 24 часа):</div>
+      <div class="vote-box" id="completedVotes" style="max-height:220px"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">🎯 Центр Управления</div>
+      <div class="parl-seats" id="parliamentSeats"></div>
+      <div class="parl-legend" id="ideologyLegend"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">📊 Статистика</div>
+      <div class="chart-box"><canvas id="ideologyChart"></canvas></div>
+      <div id="economyControl" style="display:none;margin-top:15px">
+        <div class="budget-display">
+          <div class="budget-label">🏦 Общий бюджет</div>
+          <div class="budget-amount" id="parliamentBudget">0 ₽</div>
+        </div>
+        <div class="economy-slider">
+          <label style="font-size:13px;color:#ffd700">Уровень экономики:</label>
+          <input type="range" id="economySlider" min="0" max="100" value="50">
+          <div class="economy-labels"><span>📉 Кризис</span><span>⚖️ Норма</span><span>📈 Рост</span></div>
+        </div>
+        <button class="btn btn-warning" onclick="updateEconomy()" style="padding:10px;font-size:13px">Применить</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">👥 Агенты</div>
+      <div class="members-box" id="membersList"></div>
+    </div>
+
+    <div class="block" id="playerShopBlock">
+      <div class="block-title" style="color:#9b59b6">🛒 Магазин</div>
+      <div class="shop-item">
+        <div class="shop-title">💸 Перевод денег</div>
+        <div class="shop-desc">Отправить деньги другому агенту</div>
+        <div class="input-group"><select id="transferTo"></select></div>
+        <div class="input-group"><input type="number" id="transferAmount" placeholder="Сумма" min="1"></div>
+        <button class="btn btn-info" onclick="transferMoney()" style="padding:10px;font-size:13px">Перевести</button>
+      </div>
+      <div class="shop-item">
+        <div class="shop-title">🗳️ Усиленный голос</div>
+        <div class="shop-desc">Ваш голос считается за 2</div>
+        <div class="shop-price">500 ₽</div>
+        <button class="btn btn-purple" onclick="buyPowerVote()" style="padding:10px;font-size:13px">Купить</button>
+      </div>
+    </div>
+
+    <div class="block" id="adminPayBlock" style="display:none">
+      <div class="block-title" style="color:#2ecc71">💸 Начислить деньги</div>
+      <div class="pay-deputy-form">
+        <div class="input-group"><label>Выберите агента:</label><select id="payDeputySelect"></select></div>
+        <div class="input-group"><label>Сумма (₽):</label><input type="number" id="payAmount" placeholder="Введите сумму" min="1"></div>
+        <button class="btn btn-success" onclick="payDeputy()" style="padding:10px;font-size:13px">Начислить</button>
+      </div>
+    </div>
+
+    <div class="block admin-block" id="adminBlock" style="display:none">
+      <div class="block-title">⚙️ Панель администратора</div>
+      <button class="btn btn-info" onclick="openDossiers()" style="padding:10px;font-size:13px;margin-bottom:10px">📁 ДОСЬЕ АГЕНТОВ</button>
+      <button class="btn btn-danger" onclick="clearVoteHistory()" style="padding:10px;font-size:13px;margin-bottom:10px">🗑️ Очистить историю голосований</button>
+      <h3 style="font-size:13px;color:#e74c3c;margin-bottom:8px">Ожидают одобрения:</h3>
+      <div id="pendingVotes" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
+      <h3 style="font-size:13px;color:#e74c3c;margin-bottom:8px">Апелляции:</h3>
+      <div id="appealsList" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
+    </div>
+  </div>
 </div>
 
-<div class="main-grid">
-
-<div class="block">
-<div class="block-title">💬 Общий чат</div>
-<div class="chat-box" id="chatContainer"></div>
-<div class="chat-input-row">
-<input type="text" id="chatInput" placeholder="Написать сообщение...">
-<button onclick="sendMessage()">Отправить</button>
-</div>
+<div id="dossierModal" class="modal">
+  <div class="modal-content dossier-modal">
+    <h3>📁 Досье агентов</h3>
+    <div id="dossierListContainer"></div>
+    <button class="btn btn-secondary" onclick="closeDossierModal()" style="padding:10px;font-size:14px;margin-top:15px">Закрыть</button>
+  </div>
 </div>
 
-<div class="block">
-<div class="block-title">📰 Новости</div>
-<div id="adminNewsForm" style="display:none;margin-bottom:12px">
-<div class="input-group"><input type="text" id="newsTitle" placeholder="Заголовок новости"></div>
-<div class="input-group"><textarea id="newsText" rows="2" placeholder="Текст новости..."></textarea></div>
-<button class="btn btn-primary" onclick="publishNews()" style="padding:10px;font-size:13px">Опубликовать</button>
-</div>
-<div class="news-box" id="newsList"></div>
-</div>
-
-<div class="block">
-<div class="block-title">🗳️ Голосования</div>
-<div style="margin-bottom:10px">
-<div class="input-group"><input type="text" id="voteTopic" placeholder="Тема голосования"></div>
-<div class="input-group"><textarea id="voteDescription" rows="2" placeholder="Описание..."></textarea></div>
-<button class="btn btn-primary" onclick="proposeVote()" style="padding:10px;font-size:13px">Предложить голосование</button>
-</div>
-<div class="vote-box" id="activeVotes"></div>
-<div style="margin-top:10px;font-size:13px;color:#888">📜 История (завершённые):</div>
-<div class="vote-box" id="completedVotes" style="max-height:220px"></div>
-</div>
-
-<div class="block">
-<div class="block-title">🏛️ Зал Парламента</div>
-<div class="parl-seats" id="parliamentSeats"></div>
-<div class="parl-legend" id="ideologyLegend"></div>
-</div>
-
-<div class="block">
-<div class="block-title">📊 Распределение идеологий</div>
-<div class="chart-box"><canvas id="ideologyChart"></canvas></div>
-</div>
-
-<div class="block">
-<div class="block-title">👥 Участники</div>
-<div class="members-box" id="membersList"></div>
-</div>
-
-<div class="block admin-block" id="adminBlock" style="display:none">
-<div class="block-title">⚙️ Панель администратора</div>
-<h3 style="font-size:13px;color:#e74c3c;margin-bottom:8px">Ожидают одобрения:</h3>
-<div id="pendingVotes" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
-<h3 style="font-size:13px;color:#e74c3c;margin-bottom:8px">Апелляции:</h3>
-<div id="appealsList" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
-</div>
-
-</div>
+<div id="singleDossierModal" class="modal">
+  <div class="modal-content dossier-modal">
+    <div id="singleDossierContent"></div>
+    <button class="btn btn-secondary" onclick="closeSingleDossier()" style="padding:10px;font-size:14px;margin-top:15px">Назад</button>
+  </div>
 </div>
 
 <div id="dissatisfactionModal" class="modal">
-<div class="modal-content">
-<h3>Выразить недовольство</h3>
-<div class="input-group"><textarea id="dissatisfactionReason" rows="3" placeholder="Почему вы недовольны?"></textarea></div>
-<button class="btn btn-primary" onclick="submitDissatisfaction()" style="padding:10px;font-size:14px">Отправить</button>
-<button class="btn btn-secondary" onclick="closeModal()" style="padding:10px;font-size:14px">Отмена</button>
+  <div class="modal-content">
+    <h3>Выразить недовольство</h3>
+    <div class="input-group"><textarea id="dissatisfactionReason" rows="3" placeholder="Почему вы недовольны?" maxlength="500"></textarea></div>
+    <button class="btn btn-primary" onclick="submitDissatisfaction()" style="padding:10px;font-size:14px">Отправить</button>
+    <button class="btn btn-secondary" onclick="closeModal()" style="padding:10px;font-size:14px">Отмена</button>
+  </div>
 </div>
+
+<div id="changePasswordModal" class="modal">
+  <div class="modal-content">
+    <h3>🔑 Сменить пароль</h3>
+    <div class="input-group"><label>Старый пароль:</label><input type="password" id="oldPassword" autocomplete="current-password"></div>
+    <div class="input-group"><label>Новый пароль:</label><input type="password" id="newPassword" autocomplete="new-password"></div>
+    <div class="input-group"><label>Подтвердите новый пароль:</label><input type="password" id="confirmPassword" autocomplete="new-password"></div>
+    <button class="btn btn-primary" onclick="changePassword()" style="padding:10px;font-size:14px">Сменить</button>
+    <button class="btn btn-secondary" onclick="closeChangePassword()" style="padding:10px;font-size:14px">Отмена</button>
+    <div id="changePasswordError" class="error-message"></div>
+  </div>
+</div>
+
+<!-- НОВОЕ: обязательное досье для игроков с пустым bio -->
+<div id="bioRequiredModal" class="modal">
+  <div class="modal-content">
+    <h3>📝 Заполните досье</h3>
+    <p style="color:#aaa;font-size:13px;margin-bottom:15px;line-height:1.5">
+      Для продолжения работы необходимо указать информацию о себе. Это обязательно для всех агентов (кроме администраторов).
+    </p>
+    <div class="input-group">
+      <label>О себе <span class="required-star">*</span>:</label>
+      <textarea id="bioRequiredInput" rows="5" placeholder="Расскажите о себе... (минимум 10 символов)" maxlength="500"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitRequiredBio()" style="padding:10px;font-size:14px">Сохранить</button>
+    <button class="btn btn-secondary" onclick="logoutFromBioModal()" style="padding:10px;font-size:14px">Выйти из аккаунта</button>
+    <div id="bioRequiredError" class="error-message"></div>
+  </div>
 </div>
 
 <script>
+'use strict';
+
+// ============ КОНФИГ ============
 const firebaseConfig={
   apiKey:"AIzaSyC8zFJXaKowD414wpQVdE3hOcJlQQzz47I",
   authDomain:"pajje-512fe.firebaseapp.com",
@@ -240,311 +409,1082 @@ const db=firebase.database();
 
 const ROLE_PASSWORDS={admin:'01082025',player:'07112021'};
 const DAY_MS=24*60*60*1000;
-let currentUser=null,isAdmin=false,selectedIdeology=null,selectedRole=null,ideologyChart=null,currentDissatisfactionVoteId=null;
+const VOTE_THRESHOLD=3;
+const BIO_MIN_LENGTH=10;
+
 const ideologyColors={'Модернисты':'#00bcd4','Реформисты':'#8bc34a','Либерализация':'#ffeb3b','Полное управление':'#607d8b','Консерв. демократы':'#3f51b5','Правые либералы':'#ff9800','Левые либералы':'#e91e63','Социал-демократы':'#f44336','Национал-демократы':'#795548','Левоцентристы':'#9c27b0','Правоэконом.':'#ffc107','Объединизм':'#009688'};
 
-document.querySelectorAll('.ideology-btn').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('.ideology-btn').forEach(x=>x.classList.remove('selected'));this.classList.add('selected');selectedIdeology=this.dataset.ideology}));
+// ============ СОСТОЯНИЕ ============
+let currentUser=null;
+let isAdmin=false;
+let selectedIdeology=null;
+let selectedRole=null;
+let ideologyChart=null;
+let currentDissatisfactionVoteId=null;
+let pendingFile=null;
+let currentEconomyLevel=50;
+let listenersAttached=false;
 
-function selectRole(r){selectedRole=r;document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('role'+r.charAt(0).toUpperCase()+r.slice(1)).classList.add('selected');document.getElementById('rolePasswordGroup').style.display='block';document.getElementById('rolePasswordLabel').textContent=r==='admin'?'Пароль администратора:':'Пароль игрока:'}
-function showLogin(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('loginScreen').classList.add('active')}
-function showRegister(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('registerScreen').classList.add('active')}
+const refs={
+  chat:null, news:null, votesActive:null, votesCompleted:null,
+  votesPending:null, users:null, appeals:null, economy:null, budget:null
+};
+
+// ============ УТИЛИТЫ ============
+function escapeHtml(s){
+  if(s===null||s===undefined)return '';
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+function formatMoney(amount){return (Number(amount)||0).toLocaleString('ru-RU')+' ₽'}
+function formatSize(bytes){
+  if(bytes<1024)return bytes+' Б';
+  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' КБ';
+  return (bytes/1024/1024).toFixed(1)+' МБ';
+}
+function formatTime(ts){
+  if(!ts)return '';
+  const d=new Date(ts);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+// НОВОЕ: проверка, что досье считается «пустым»
+function isBioEmpty(user){
+  if(!user)return true;
+  const b=(user.bio||'').trim();
+  return !b || b==='Не указано' || b.length<BIO_MIN_LENGTH;
+}
+
+// ============ ИНИЦИАЛИЗАЦИЯ ============
+window.addEventListener('load',()=>{
+  db.ref('.info/connected').on('value',snap=>{
+    document.getElementById('offlineBanner').style.display=snap.val()?'none':'block';
+  });
+  const saved=localStorage.getItem('parliament_user');
+  if(saved){
+    try{
+      const{username,password}=JSON.parse(saved);
+      document.getElementById('username').value=username;
+      document.getElementById('password').value=password;
+      login();
+    }catch(e){localStorage.removeItem('parliament_user')}
+  }
+});
+
+document.querySelectorAll('.ideology-btn').forEach(b=>b.addEventListener('click',function(){
+  document.querySelectorAll('.ideology-btn').forEach(x=>x.classList.remove('selected'));
+  this.classList.add('selected');
+  selectedIdeology=this.dataset.ideology;
+}));
+
+// ============ АВТОРИЗАЦИЯ ============
+function selectRole(r){
+  selectedRole=r;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+  const el=document.getElementById('role'+r.charAt(0).toUpperCase()+r.slice(1));
+  if(el)el.classList.add('selected');
+  document.getElementById('rolePasswordGroup').style.display='block';
+  document.getElementById('rolePasswordLabel').textContent=r==='admin'?'Пароль администратора:':'Пароль игрока:';
+}
+function showLogin(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('loginScreen').classList.add('active');
+}
+function showRegister(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('registerScreen').classList.add('active');
+}
 
 function login(){
-const u=document.getElementById('username').value.trim(),p=document.getElementById('password').value.trim(),e=document.getElementById('loginError');
-if(!u||!p){e.textContent='Заполните все поля';return}
-db.ref('v2_users/'+u).once('value').then(snap=>{
-const user=snap.val();
-if(user&&user.password===p){currentUser=user;isAdmin=user.isAdmin;enterMainScreen()}else{e.textContent='Неверное имя или пароль'}
-}).catch(err=>e.textContent='Ошибка: '+err.message);
+  const u=document.getElementById('username').value.trim();
+  const p=document.getElementById('password').value.trim();
+  const e=document.getElementById('loginError');
+  e.textContent='';
+  if(!u||!p){e.textContent='Заполните все поля';return}
+  db.ref('v2_users/'+u).once('value').then(snap=>{
+    const user=snap.val();
+    if(user&&user.password===p){
+      currentUser=user;
+      isAdmin=!!user.isAdmin;
+      if(document.getElementById('rememberMe').checked){
+        localStorage.setItem('parliament_user',JSON.stringify({username:u,password:p}));
+      }else{localStorage.removeItem('parliament_user')}
+      enterMainScreen();
+    }else{e.textContent='Неверное имя или пароль'}
+  }).catch(err=>e.textContent='Ошибка: '+err.message);
 }
 
 function register(){
-const u=document.getElementById('regUsername').value.trim(),p=document.getElementById('regPassword').value.trim(),rp=document.getElementById('rolePassword').value.trim(),e=document.getElementById('registerError');
-if(!u||!p){e.textContent='Заполните имя и пароль';return}
-if(!selectedRole){e.textContent='Выберите роль';return}
-if(!rp){e.textContent='Введите пароль роли';return}
-if(!selectedIdeology){e.textContent='Выберите идеологию';return}
-if(rp!==ROLE_PASSWORDS[selectedRole]){e.textContent='Неверный пароль роли';return}
-db.ref('v2_users/'+u).once('value').then(snap=>{
-if(snap.exists()){e.textContent='Пользователь уже существует';return}
-const newUser={username:u,password:p,ideology:selectedIdeology,isAdmin:selectedRole==='admin',registeredAt:Date.now()};
-db.ref('v2_users/'+u).set(newUser).then(()=>{
-currentUser=newUser;isAdmin=newUser.isAdmin;enterMainScreen();
-});
-});
-}
-
-function enterMainScreen(){
-document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('mainScreen').classList.add('active');
-document.getElementById('currentUserDisplay').textContent=currentUser.username;
-document.getElementById('userIdeologyDisplay').textContent=currentUser.ideology;
-document.getElementById('userIdeologyDisplay').style.color=ideologyColors[currentUser.ideology];
-if(isAdmin){
-document.getElementById('adminBadge').style.display='inline';
-document.getElementById('adminBlock').style.display='block';
-document.getElementById('adminNewsForm').style.display='block';
-}
-db.ref('v2_chat').limitToLast(100).on('child_added',snap=>addChatMessage(snap.val(),snap.key));
-db.ref('v2_news').on('child_added',()=>loadNews());
-db.ref('v2_news').on('child_removed',()=>loadNews());
-db.ref('v2_votes/active').on('value',snap=>loadActiveVotes(snap));
-db.ref('v2_votes/completed').on('value',snap=>loadCompletedVotes(snap));
-db.ref('v2_users').on('value',snap=>{loadParliamentDiagram(snap.val());updateChart(snap.val());loadMembers(snap.val())});
-if(isAdmin){
-db.ref('v2_votes/pending').on('value',snap=>loadPendingVotes(snap));
-db.ref('v2_appeals').on('value',snap=>loadAppeals(snap));
-}
-loadNews();
+  const u=document.getElementById('regUsername').value.trim();
+  const p=document.getElementById('regPassword').value.trim();
+  const rp=document.getElementById('rolePassword').value.trim();
+  const bio=document.getElementById('regBio').value.trim();
+  const e=document.getElementById('registerError');
+  e.textContent='';
+  if(!u||!p){e.textContent='Заполните имя и пароль';return}
+  if(u.length<2){e.textContent='Имя слишком короткое';return}
+  if(/[.#$\[\]\/]/.test(u)){e.textContent='Имя содержит запрещённые символы ( . # $ [ ] / )';return}
+  // НОВОЕ: обязательное досье при регистрации (для всех ролей)
+  if(!bio||bio.length<BIO_MIN_LENGTH){
+    e.textContent='Заполните досье о себе (минимум '+BIO_MIN_LENGTH+' символов)';
+    return;
+  }
+  if(!selectedRole){e.textContent='Выберите роль';return}
+  if(!rp){e.textContent='Введите пароль роли';return}
+  if(!selectedIdeology){e.textContent='Выберите идеологию';return}
+  if(rp!==ROLE_PASSWORDS[selectedRole]){e.textContent='Неверный пароль роли';return}
+  db.ref('v2_users/'+u).once('value').then(snap=>{
+    if(snap.exists()){e.textContent='Пользователь уже существует';return}
+    const newUser={
+      username:u, password:p, ideology:selectedIdeology,
+      isAdmin:selectedRole==='admin', registeredAt:Date.now(),
+      balance:0, powerVotes:0, bio:bio
+    };
+    return db.ref('v2_users/'+u).set(newUser).then(()=>{
+      currentUser=newUser;
+      isAdmin=newUser.isAdmin;
+      localStorage.setItem('parliament_user',JSON.stringify({username:u,password:p}));
+      enterMainScreen();
+    });
+  }).catch(err=>e.textContent='Ошибка: '+err.message);
 }
 
 function logout(){
-db.ref('v2_chat').off();db.ref('v2_news').off();db.ref('v2_votes/active').off();db.ref('v2_votes/completed').off();db.ref('v2_users').off();
-if(isAdmin){db.ref('v2_votes/pending').off();db.ref('v2_appeals').off()}
-currentUser=null;isAdmin=false;selectedIdeology=null;selectedRole=null;
-document.getElementById('rolePasswordGroup').style.display='none';
-document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
-document.getElementById('adminBlock').style.display='none';
-document.getElementById('adminBadge').style.display='none';
-document.getElementById('adminNewsForm').style.display='none';
-document.getElementById('chatContainer').innerHTML='';
-document.getElementById('newsList').innerHTML='';
-showLogin();
+  Object.values(refs).forEach(r=>{if(r&&r.off)r.off()});
+  listenersAttached=false;
+  Object.keys(refs).forEach(k=>refs[k]=null);
+
+  localStorage.removeItem('parliament_user');
+  currentUser=null;isAdmin=false;selectedIdeology=null;selectedRole=null;
+  document.getElementById('rolePasswordGroup').style.display='none';
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+  ['adminBlock','adminBadge','adminNewsForm','adminPayBlock','economyControl','playerShopBlock'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+  document.getElementById('chatContainer').innerHTML='';
+  document.getElementById('newsList').innerHTML='';
+  document.getElementById('filePreview').innerHTML='';
+  pendingFile=null;
+  showLogin();
+}
+
+// ============ НОВОЕ: ОБЯЗАТЕЛЬНОЕ ДОСЬЕ ============
+function showBioRequiredModal(){
+  const input=document.getElementById('bioRequiredInput');
+  input.value='';
+  document.getElementById('bioRequiredError').textContent='';
+  document.getElementById('bioRequiredModal').classList.add('active');
+  setTimeout(()=>input.focus(),100);
+}
+
+function submitRequiredBio(){
+  const bio=document.getElementById('bioRequiredInput').value.trim();
+  const e=document.getElementById('bioRequiredError');
+  e.textContent='';
+  if(!bio||bio.length<BIO_MIN_LENGTH){
+    e.textContent='Минимум '+BIO_MIN_LENGTH+' символов';
+    return;
+  }
+  db.ref('v2_users/'+currentUser.username+'/bio').set(bio).then(()=>{
+    currentUser.bio=bio;
+    document.getElementById('bioRequiredModal').classList.remove('active');
+    alert('✅ Досье сохранено');
+  }).catch(err=>e.textContent='Ошибка: '+err.message);
+}
+
+function logoutFromBioModal(){
+  document.getElementById('bioRequiredModal').classList.remove('active');
+  logout();
+}
+
+// ============ СМЕНА ПАРОЛЯ ============
+function openChangePassword(){
+  document.getElementById('oldPassword').value='';
+  document.getElementById('newPassword').value='';
+  document.getElementById('confirmPassword').value='';
+  document.getElementById('changePasswordError').textContent='';
+  document.getElementById('changePasswordModal').classList.add('active');
+}
+function closeChangePassword(){
+  document.getElementById('changePasswordModal').classList.remove('active');
+}
+function changePassword(){
+  const oldPw=document.getElementById('oldPassword').value;
+  const newPw=document.getElementById('newPassword').value;
+  const confirmPw=document.getElementById('confirmPassword').value;
+  const e=document.getElementById('changePasswordError');
+  e.textContent='';
+  if(!oldPw||!newPw||!confirmPw){e.textContent='Заполните все поля';return}
+  if(newPw.length<4){e.textContent='Новый пароль слишком короткий (минимум 4)';return}
+  if(newPw!==confirmPw){e.textContent='Пароли не совпадают';return}
+  if(oldPw!==currentUser.password){e.textContent='Старый пароль неверный';return}
+  db.ref('v2_users/'+currentUser.username+'/password').set(newPw).then(()=>{
+    currentUser.password=newPw;
+    const saved=localStorage.getItem('parliament_user');
+    if(saved){
+      try{
+        const data=JSON.parse(saved);
+        data.password=newPw;
+        localStorage.setItem('parliament_user',JSON.stringify(data));
+      }catch(err){}
+    }
+    closeChangePassword();
+    alert('✅ Пароль изменён');
+  }).catch(err=>e.textContent='Ошибка: '+err.message);
+}
+
+// ============ ГЛАВНЫЙ ЭКРАН ============
+function enterMainScreen(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('mainScreen').classList.add('active');
+  document.getElementById('currentUserDisplay').textContent=currentUser.username;
+  document.getElementById('userIdeologyDisplay').textContent=currentUser.ideology;
+  document.getElementById('userIdeologyDisplay').style.color=ideologyColors[currentUser.ideology]||'#fff';
+
+  if(isAdmin){
+    document.getElementById('adminBadge').style.display='inline';
+    document.getElementById('adminBlock').style.display='block';
+    document.getElementById('adminNewsForm').style.display='block';
+    document.getElementById('adminPayBlock').style.display='block';
+    document.getElementById('economyControl').style.display='block';
+    document.getElementById('playerShopBlock').style.display='none';
+  }else{
+    document.getElementById('adminBadge').style.display='none';
+    document.getElementById('adminBlock').style.display='none';
+    document.getElementById('adminNewsForm').style.display='none';
+    document.getElementById('adminPayBlock').style.display='none';
+    document.getElementById('economyControl').style.display='none';
+    document.getElementById('playerShopBlock').style.display='block';
+  }
+
+  attachListeners();
+  loadNews();
+
+  // НОВОЕ: обязательное досье для не-админов
+  if(!isAdmin && isBioEmpty(currentUser)){
+    showBioRequiredModal();
+  }
+}
+
+function attachListeners(){
+  if(listenersAttached)return;
+  listenersAttached=true;
+
+  refs.chat=db.ref('v2_chat').limitToLast(100);
+  refs.chat.on('child_added',snap=>{
+    const d=snap.val();
+    if(!d||!d.timestamp)return;
+    if(Date.now()-d.timestamp>DAY_MS){
+      db.ref('v2_chat/'+snap.key).remove();
+      return;
+    }
+    addChatMessage(d,snap.key);
+  });
+  refs.chat.on('child_removed',snap=>removeChatMessage(snap.key));
+
+  refs.news=db.ref('v2_news');
+  refs.news.on('value',()=>loadNews());
+
+  refs.votesActive=db.ref('v2_votes/active');
+  refs.votesActive.on('value',snap=>loadActiveVotes(snap));
+  refs.votesCompleted=db.ref('v2_votes/completed');
+  refs.votesCompleted.on('value',snap=>loadCompletedVotes(snap));
+
+  refs.users=db.ref('v2_users');
+  refs.users.on('value',snap=>{
+    const users=snap.val();
+    loadParliamentDiagram(users);
+    updateChart(users);
+    loadMembers(users);
+    updateUserBalance(users);
+  });
+
+  refs.economy=db.ref('v2_economy');
+  refs.economy.on('value',snap=>{
+    const eco=snap.val()||{level:50};
+    currentEconomyLevel=Number(eco.level)||50;
+    if(isAdmin)document.getElementById('economySlider').value=currentEconomyLevel;
+    applyEconomyToChart();
+  });
+
+  if(isAdmin){
+    refs.votesPending=db.ref('v2_votes/pending');
+    refs.votesPending.on('value',snap=>loadPendingVotes(snap));
+    refs.appeals=db.ref('v2_appeals');
+    refs.appeals.on('value',snap=>loadAppeals(snap));
+    refs.budget=db.ref('v2_budget');
+    refs.budget.on('value',snap=>{
+      const b=snap.val()||{amount:1000000};
+      document.getElementById('parliamentBudget').textContent=formatMoney(b.amount||0);
+    });
+  }
+}
+
+// ============ ЧАТ ============
+function handleFileSelect(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  if(file.size>500000){alert('Файл слишком большой! Максимум 500 КБ');event.target.value='';return}
+  if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){
+    alert('Только изображения и видео');event.target.value='';return;
+  }
+  const reader=new FileReader();
+  reader.onload=function(e){
+    pendingFile={type:file.type,data:e.target.result,name:file.name,size:file.size};
+    const preview=document.getElementById('filePreview');
+    let mediaHtml='';
+    if(file.type.startsWith('image/')){
+      mediaHtml='<img src="'+e.target.result+'" style="max-width:100%;max-height:150px;border-radius:6px;display:block;margin-bottom:5px">';
+    }else{
+      mediaHtml='<video src="'+e.target.result+'" controls style="max-width:100%;max-height:150px;border-radius:6px;display:block;margin-bottom:5px"></video>';
+    }
+    preview.innerHTML='<div class="file-preview">'+mediaHtml+
+      '<span>'+escapeHtml(file.name)+' ('+formatSize(file.size)+')</span>'+
+      '<button onclick="clearFile()">✕ Убрать</button></div>';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearFile(){
+  pendingFile=null;
+  document.getElementById('filePreview').innerHTML='';
+  document.getElementById('fileInput').value='';
 }
 
 function sendMessage(){
-const i=document.getElementById('chatInput'),m=i.value.trim();if(!m)return;
-db.ref('v2_chat').push({username:currentUser.username,ideology:currentUser.ideology,message:m,timestamp:Date.now(),isAdmin});i.value='';
+  const input=document.getElementById('chatInput');
+  const message=input.value.trim();
+  const isGold=document.getElementById('goldMessage').checked;
+  if(!message&&!pendingFile){alert('Введите сообщение или выберите файл');return}
+
+  const doSend=()=>{
+    const msgData={
+      username:currentUser.username,
+      ideology:currentUser.ideology,
+      message:message,
+      timestamp:Date.now(),
+      isAdmin:isAdmin,
+      isGold:isGold
+    };
+    if(pendingFile){
+      msgData.fileType=pendingFile.type;
+      msgData.fileData=pendingFile.data;
+    }
+    db.ref('v2_chat').push(msgData);
+    input.value='';
+    document.getElementById('goldMessage').checked=false;
+    clearFile();
+  };
+
+  if(isGold){
+    db.ref('v2_users/'+currentUser.username+'/balance').transaction(bal=>{
+      const b=bal||0;
+      if(b<100)return;
+      return b-100;
+    }).then(result=>{
+      if(result.committed)doSend();
+      else{
+        document.getElementById('goldMessage').checked=false;
+        alert('Недостаточно денег! Нужно 100 ₽');
+      }
+    }).catch(err=>alert('Ошибка: '+err.message));
+  }else{
+    doSend();
+  }
 }
+
 function addChatMessage(d,key){
-if(!d.timestamp)return;
-if(Date.now()-d.timestamp>DAY_MS){if(key)db.ref('v2_chat/'+key).remove();return}
-const ct=document.getElementById('chatContainer'),div=document.createElement('div');div.className='chat-msg';
-const col=ideologyColors[d.ideology]||'#fff';
-div.innerHTML=`<div class="uname" style="color:${col}">${d.username}${d.isAdmin?' <span class="admin-badge">АДМИН</span>':''} <span style="font-size:10px;color:#888">(${d.ideology})</span></div><div class="msg">${d.message}</div>`;
-ct.appendChild(div);ct.scrollTop=ct.scrollHeight;
+  const ct=document.getElementById('chatContainer');
+  const wasAtBottom=ct.scrollHeight-ct.scrollTop-ct.clientHeight<50;
+  const div=document.createElement('div');
+  div.className='chat-msg'+(d.isGold?' gold':'');
+  div.dataset.key=key;
+
+  const col=ideologyColors[d.ideology]||'#fff';
+  const adminTag=d.isAdmin?' <span class="admin-badge">АДМИН</span>':'';
+  const goldTag=d.isGold?' ✨':'';
+  const timeTag=d.timestamp?'<span class="msg-time">'+formatTime(d.timestamp)+'</span>':'';
+
+  let content=`<div class="uname" style="color:${col}">${escapeHtml(d.username)}${adminTag}${goldTag}<span style="font-size:10px;color:#888">(${escapeHtml(d.ideology||'')})</span>${timeTag}</div>`;
+  if(d.message)content+=`<div class="msg">${escapeHtml(d.message)}</div>`;
+
+  if(typeof d.fileData==='string'&&typeof d.fileType==='string'){
+    if(d.fileType.startsWith('image/')&&d.fileData.startsWith('data:image/')){
+      content+=`<img src="${d.fileData}" onclick="window.open(this.src,'_blank')">`;
+    }else if(d.fileType.startsWith('video/')&&d.fileData.startsWith('data:video/')){
+      content+=`<video src="${d.fileData}" controls></video>`;
+    }
+  }
+  div.innerHTML=content;
+
+  const canDelete=isAdmin||(currentUser&&d.username===currentUser.username);
+  if(canDelete&&key){
+    const btn=document.createElement('button');
+    btn.className='del-msg';
+    btn.textContent='×';
+    btn.title='Удалить сообщение';
+    btn.onclick=()=>deleteChatMessage(key);
+    div.appendChild(btn);
+  }
+
+  ct.appendChild(div);
+  if(wasAtBottom)ct.scrollTop=ct.scrollHeight;
 }
 
+function removeChatMessage(key){
+  const el=document.querySelector('.chat-msg[data-key="'+key+'"]');
+  if(el)el.remove();
+}
+
+function deleteChatMessage(key){
+  if(!confirm('Удалить сообщение?'))return;
+  db.ref('v2_chat/'+key).remove();
+}
+
+// ============ СВОДКИ ============
 function publishNews(){
-const t=document.getElementById('newsTitle').value.trim(),tx=document.getElementById('newsText').value.trim();
-if(!t||!tx){alert('Заполните заголовок и текст');return}
-db.ref('v2_news').push({title:t,text:tx,author:currentUser.username,timestamp:Date.now()});
-document.getElementById('newsTitle').value='';document.getElementById('newsText').value='';
+  const t=document.getElementById('newsTitle').value.trim();
+  const tx=document.getElementById('newsText').value.trim();
+  if(!t||!tx){alert('Заполните заголовок и текст');return}
+  db.ref('v2_news').push({title:t,text:tx,author:currentUser.username,timestamp:Date.now()});
+  document.getElementById('newsTitle').value='';
+  document.getElementById('newsText').value='';
 }
+
 function loadNews(){
-db.ref('v2_news').once('value').then(snap=>{
-const list=document.getElementById('newsList');list.innerHTML='';
-let hasNews=false;
-snap.forEach(child=>{
-const n=child.val(),key=child.key;
-if(Date.now()-n.timestamp>DAY_MS){db.ref('v2_news/'+key).remove();return}
-hasNews=true;
-const div=document.createElement('div');div.className='news-item';
-div.innerHTML=`<div class="ntitle">${n.title}</div><div class="ntext">${n.text}</div><div class="nmeta">📅 ${new Date(n.timestamp).toLocaleString('ru-RU')} • ${n.author}${n.author===currentUser.username?' <button class="del-news" onclick="deleteNews(\''+key+'\')">Удалить</button>':''}</div>`;
-list.appendChild(div);
-});
-if(!hasNews)list.innerHTML='<div style="color:#888;text-align:center;padding:20px;font-size:13px">Новостей пока нет</div>';
-});
+  db.ref('v2_news').once('value').then(snap=>{
+    const list=document.getElementById('newsList');
+    list.innerHTML='';
+    let hasNews=false;
+    snap.forEach(child=>{
+      const n=child.val(),key=child.key;
+      if(!n||!n.timestamp)return;
+      if(Date.now()-n.timestamp>DAY_MS){
+        db.ref('v2_news/'+key).remove();
+        return;
+      }
+      hasNews=true;
+      const div=document.createElement('div');
+      div.className='news-item';
+      div.innerHTML=`<div class="ntitle">${escapeHtml(n.title)}</div>
+        <div class="ntext">${escapeHtml(n.text)}</div>
+        <div class="nmeta">📅 ${new Date(n.timestamp).toLocaleString('ru-RU')} • ${escapeHtml(n.author)}${n.author===currentUser.username?' <button class="del-news" onclick="deleteNews(\''+escapeHtml(key)+'\')">Удалить</button>':''}</div>`;
+      list.appendChild(div);
+    });
+    if(!hasNews)list.innerHTML='<div class="empty-state">Нет сводок за последние 24 часа</div>';
+  });
 }
-function deleteNews(key){if(confirm('Удалить новость?'))db.ref('v2_news/'+key).remove()}
 
+function deleteNews(key){
+  if(confirm('Удалить сводку?'))db.ref('v2_news/'+key).remove();
+}
+
+// ============ ПАРЛАМЕНТ ============
 function buildStatsFromUsers(users){
-users=users||{};const st={};
-Object.values(users).forEach(u=>{if(u&&u.ideology)st[u.ideology]=(st[u.ideology]||0)+1});
-return st;
+  users=users||{};
+  const st={};
+  Object.values(users).forEach(u=>{if(u&&u.ideology)st[u.ideology]=(st[u.ideology]||0)+1});
+  return st;
 }
+
 function loadParliamentDiagram(users){
-const st=buildStatsFromUsers(users);
-const seats=document.getElementById('parliamentSeats'),lg=document.getElementById('ideologyLegend');
-seats.innerHTML='';lg.innerHTML='';
-const total=Object.values(st).reduce((a,b)=>a+b,0);
-if(total===0){seats.innerHTML='<div style="color:#888;padding:20px;text-align:center;font-size:13px">Парламент пуст</div>';return}
-Object.entries(st).forEach(([ideology,count])=>{for(let i=0;i<count;i++){const s=document.createElement('div');s.className='seat';s.style.background=ideologyColors[ideology]||'#888';const tp=document.createElement('div');tp.className='tooltip';tp.textContent=`${ideology} #${i+1}`;s.appendChild(tp);seats.appendChild(s)}});
-Object.entries(st).forEach(([ideology,count])=>{if(count>0){const it=document.createElement('div');it.className='leg-item';it.innerHTML=`<div class="leg-color" style="background:${ideologyColors[ideology]||'#888'}"></div><div class="leg-text">${ideology}</div><div class="leg-count">${count}</div>`;lg.appendChild(it)}});
+  const st=buildStatsFromUsers(users);
+  const seats=document.getElementById('parliamentSeats');
+  const lg=document.getElementById('ideologyLegend');
+  seats.innerHTML='';lg.innerHTML='';
+  const total=Object.values(st).reduce((a,b)=>a+b,0);
+  if(total===0){
+    seats.innerHTML='<div class="empty-state">Нет агентов</div>';
+    return;
+  }
+  Object.entries(st).forEach(([ideology,count])=>{
+    for(let i=0;i<count;i++){
+      const s=document.createElement('div');
+      s.className='seat';
+      s.style.background=ideologyColors[ideology]||'#888';
+      const tp=document.createElement('div');
+      tp.className='tooltip';
+      tp.textContent=`${ideology} #${i+1}`;
+      s.appendChild(tp);
+      seats.appendChild(s);
+    }
+  });
+  Object.entries(st).forEach(([ideology,count])=>{
+    if(count>0){
+      const it=document.createElement('div');
+      it.className='leg-item';
+      it.innerHTML=`<div class="leg-color" style="background:${ideologyColors[ideology]||'#888'}"></div>
+        <div class="leg-text">${escapeHtml(ideology)}</div>
+        <div class="leg-count">${count}</div>`;
+      lg.appendChild(it);
+    }
+  });
 }
 
+// ============ РЕШЕНИЯ ============
 function proposeVote(){
-const t=document.getElementById('voteTopic').value.trim(),d=document.getElementById('voteDescription').value.trim();
-if(!t||!d){alert('Заполните все поля');return}
-db.ref('v2_votes/pending/vote_'+Date.now()).set({topic:t,description:d,proposedBy:currentUser.username,ideology:currentUser.ideology,timestamp:Date.now(),status:'pending'});
-document.getElementById('voteTopic').value='';document.getElementById('voteDescription').value='';
-alert('Голосование отправлено администратору на одобрение');
+  const t=document.getElementById('voteTopic').value.trim();
+  const d=document.getElementById('voteDescription').value.trim();
+  if(!t||!d){alert('Заполните все поля');return}
+  const isUrgent=document.getElementById('urgentVote').checked;
+
+  if(isUrgent){
+    db.ref('v2_users/'+currentUser.username+'/balance').transaction(bal=>{
+      const b=bal||0;
+      if(b<1000)return;
+      return b-1000;
+    }).then(result=>{
+      if(!result.committed){alert('Недостаточно денег! Нужно 1000 ₽');return}
+      const voteId='vote_'+Date.now();
+      db.ref('v2_votes/active/'+voteId).set({
+        topic:t, description:d,
+        proposedBy:currentUser.username,
+        ideology:currentUser.ideology,
+        timestamp:Date.now(),
+        status:'approved', urgent:true,
+        votedUsers:{}, votesFor:0, votesAgainst:0
+      });
+      document.getElementById('voteTopic').value='';
+      document.getElementById('voteDescription').value='';
+      document.getElementById('urgentVote').checked=false;
+      alert('⚡ Срочное решение запущено!');
+    }).catch(err=>alert('Ошибка: '+err.message));
+  }else{
+    db.ref('v2_votes/pending/vote_'+Date.now()).set({
+      topic:t, description:d,
+      proposedBy:currentUser.username,
+      ideology:currentUser.ideology,
+      timestamp:Date.now(),
+      status:'pending'
+    });
+    document.getElementById('voteTopic').value='';
+    document.getElementById('voteDescription').value='';
+    alert('Отправлено администратору на одобрение');
+  }
 }
 
-function loadActiveVotes(snap){const a=document.getElementById('activeVotes');a.innerHTML='';snap.forEach(c=>a.appendChild(createVoteElement(c.val(),c.key,false)))}
-function loadCompletedVotes(snap){const c=document.getElementById('completedVotes');c.innerHTML='';snap.forEach(ch=>c.appendChild(createVoteElement(ch.val(),ch.key,true)))}
+function loadActiveVotes(snap){
+  const a=document.getElementById('activeVotes');
+  a.innerHTML='';
+  let count=0;
+  snap.forEach(c=>{count++;a.appendChild(createVoteElement(c.val(),c.key,false))});
+  if(count===0)a.innerHTML='<div class="empty-state">Нет активных решений</div>';
+}
+
+// НОВОЕ: автоочистка архива старше 24ч
+function loadCompletedVotes(snap){
+  const c=document.getElementById('completedVotes');
+  c.innerHTML='';
+  const items=[];
+  const toDelete=[];
+  snap.forEach(ch=>{
+    const v=ch.val();
+    if(!v)return;
+    const age=Date.now()-(v.completedAt||0);
+    if(age>DAY_MS){
+      toDelete.push(ch.key);
+      return;
+    }
+    items.push({key:ch.key,val:v});
+  });
+  // Удаляем просроченные одним batch-запросом
+  if(toDelete.length>0){
+    const updates={};
+    toDelete.forEach(k=>{updates[k]=null});
+    db.ref('v2_votes/completed').update(updates).catch(()=>{});
+  }
+  items.sort((a,b)=>(b.val.completedAt||0)-(a.val.completedAt||0));
+  items.forEach(it=>c.appendChild(createVoteElement(it.val,it.key,true)));
+  if(items.length===0)c.innerHTML='<div class="empty-state">Архив пуст (записи старше 24 часов удаляются автоматически)</div>';
+}
 
 function createVoteElement(vote,id,done){
-const div=document.createElement('div');div.className='vote-item';const col=ideologyColors[vote.ideology]||'#fff';
-div.innerHTML=`<div class="vtitle">${vote.topic}${done?'':`<span class="vote-status ${vote.status}">${getStatusText(vote.status)}</span>`}</div>
-<div class="vmeta">Предложил: <strong style="color:${col}">${vote.proposedBy}</strong> (${vote.ideology})</div>
-<div class="vdesc">${vote.description}</div>
-<div class="vcount">За: ${vote.votesFor||0} | Против: ${vote.votesAgainst||0}</div>`;
+  const div=document.createElement('div');
+  div.className='vote-item';
+  const col=ideologyColors[vote.ideology]||'#fff';
 
-if(done){
-const forList=[],againstList=[];
-const vu=vote.votedUsers||{};
-Object.keys(vu).forEach(name=>{
-const ch=vu[name];
-if(ch==='for')forList.push(name);
-else if(ch==='against')againstList.push(name);
-else if(ch===true)forList.push(name);
-});
-const f=vote.votesFor||0,a=vote.votesAgainst||0;
-let resClass='draw',resText='Равный счёт / без решения';
-if(f>a){resClass='win';resText='✅ ПОБЕДА — одобрено ('+f+' за, '+a+' против)'}
-else if(a>f){resClass='lose';resText='❌ ОТКЛОНЕНО ('+f+' за, '+a+' против)'}
-div.innerHTML+=`<div class="history-result ${resClass}">${resText}</div>`;
-div.innerHTML+=`<div class="history-voters"><span class="hv-for">За: ${forList.length?forList.join(', '):'—'}</span><br><span class="hv-against">Против: ${againstList.length?againstList.join(', '):'—'}</span></div>`;
-return div;
-}
+  const statusPart=done?'':`<span class="vote-status ${escapeHtml(vote.status||'')}">${escapeHtml(getStatusText(vote.status))}</span>${vote.urgent?'<span style="color:#f39c12;margin-left:5px">⚡</span>':''}`;
 
-if(vote.status==='approved'){
-const b=document.createElement('div');b.className='vote-btns';
-b.innerHTML=`<button class="btn-success" onclick="castVote('${id}','for')">За</button><button class="btn-danger" onclick="castVote('${id}','against')">Против</button>`;
-div.appendChild(b);
-const dbtn=document.createElement('button');dbtn.className='dissat-btn';dbtn.textContent='Недоволен';dbtn.onclick=()=>openDissatisfactionModal(id);div.appendChild(dbtn);
-if(isAdmin){
-const endBtn=document.createElement('button');endBtn.className='end-btn';endBtn.textContent='⏹ Завершить голосование';endBtn.onclick=()=>endVote(id);div.appendChild(endBtn);
-}
-}
-return div;
+  const votesFor=Number(vote.votesFor)||0;
+  const votesAgainst=Number(vote.votesAgainst)||0;
+  const total=votesFor+votesAgainst;
+  const remaining=Math.max(0,VOTE_THRESHOLD-total);
+  const remainingText=!done&&remaining>0?` • нужно ещё ${remaining}`:'';
+
+  div.innerHTML=`<div class="vtitle">${escapeHtml(vote.topic)}${statusPart}</div>
+    <div class="vmeta">Предложил: <strong style="color:${col}">${escapeHtml(vote.proposedBy)}</strong> (${escapeHtml(vote.ideology||'')})</div>
+    <div class="vdesc">${escapeHtml(vote.description)}</div>
+    <div class="vcount">За: ${votesFor} | Против: ${votesAgainst}${remainingText}</div>`;
+
+  if(done){
+    const forList=[],againstList=[];
+    const vu=vote.votedUsers||{};
+    Object.keys(vu).forEach(name=>{
+      const ch=vu[name];
+      if(ch==='for'||ch===true)forList.push(name);
+      else if(ch==='against')againstList.push(name);
+    });
+    let resClass='draw',resText='Равный счёт';
+    if(votesFor>votesAgainst){resClass='win';resText='✅ ОДОБРЕНО ('+votesFor+' за, '+votesAgainst+' против)'}
+    else if(votesAgainst>votesFor){resClass='lose';resText='❌ ОТКЛОНЕНО ('+votesFor+' за, '+votesAgainst+' против)'}
+    div.innerHTML+=`<div class="history-result ${resClass}">${resText}</div>`;
+    div.innerHTML+=`<div class="history-voters"><span class="hv-for">За: ${forList.length?forList.map(escapeHtml).join(', '):'—'}</span><br><span class="hv-against">Против: ${againstList.length?againstList.map(escapeHtml).join(', '):'—'}</span></div>`;
+    return div;
+  }
+
+  if(vote.status==='approved'){
+    const myVote=vote.votedUsers&&vote.votedUsers[currentUser.username];
+    if(myVote){
+      const info=document.createElement('div');
+      info.className='voted-info';
+      info.textContent=myVote==='for'?'✅ Вы проголосовали ЗА':'❌ Вы проголосовали ПРОТИВ';
+      div.appendChild(info);
+    }else{
+      const b=document.createElement('div');
+      b.className='vote-btns';
+      b.innerHTML=`<button class="btn-success" onclick="castVote('${escapeHtml(id)}','for')">За</button><button class="btn-danger" onclick="castVote('${escapeHtml(id)}','against')">Против</button>`;
+      div.appendChild(b);
+    }
+    const dbtn=document.createElement('button');
+    dbtn.className='dissat-btn';
+    dbtn.textContent='Недоволен';
+    dbtn.onclick=()=>openDissatisfactionModal(id);
+    div.appendChild(dbtn);
+
+    if(isAdmin){
+      const endBtn=document.createElement('button');
+      endBtn.className='end-btn';
+      endBtn.textContent='⏹ Завершить';
+      endBtn.onclick=()=>endVote(id);
+      div.appendChild(endBtn);
+    }
+  }
+  return div;
 }
 
 function endVote(id){
-if(!confirm('Завершить это голосование досрочно?'))return;
-db.ref('v2_votes/active/'+id).once('value').then(snap=>{
-const vote=snap.val();if(!vote)return;
-const ok=(vote.votesFor||0)>(vote.votesAgainst||0);
-db.ref('v2_votes/active/'+id).remove();
-db.ref('v2_votes/completed/'+id).set({...vote,status:ok?'approved':'rejected',completedAt:Date.now(),endedByAdmin:true});
-});
+  if(!confirm('Завершить досрочно?'))return;
+  db.ref('v2_votes/active/'+id).once('value').then(snap=>{
+    const vote=snap.val();
+    if(!vote)return;
+    const ok=(vote.votesFor||0)>(vote.votesAgainst||0);
+    db.ref('v2_votes/completed/'+id).set({
+      ...vote,
+      status:ok?'approved':'rejected',
+      completedAt:Date.now(),
+      endedByAdmin:true
+    }).then(()=>db.ref('v2_votes/active/'+id).remove());
+  });
 }
 
-function getStatusText(s){return{pending:'Ожидает',approved:'Идёт',rejected:'Отклонено'}[s]||s}
+function getStatusText(s){
+  return {pending:'Ожидает',approved:'Идёт',rejected:'Отклонено'}[s]||'Неизвестно';
+}
 
 function castVote(id,choice){
-db.ref('v2_votes/active/'+id).once('value').then(snap=>{
-const vote=snap.val();if(!vote)return;
-if(vote.votedUsers&&vote.votedUsers[currentUser.username]){alert('Вы уже голосовали');return}
-const updates={};updates['votedUsers/'+currentUser.username]=choice;
-if(choice==='for')updates['votesFor']=(vote.votesFor||0)+1;else updates['votesAgainst']=(vote.votesAgainst||0)+1;
-db.ref('v2_votes/active/'+id).update(updates).then(()=>checkVoteResult(id,{...vote,...updates}));
-});
+  if(!currentUser)return;
+  db.ref('v2_users/'+currentUser.username+'/powerVotes').once('value').then(pvSnap=>{
+    const powerVotes=Number(pvSnap.val())||0;
+    const voteWeight=powerVotes>0?2:1;
+
+    db.ref('v2_votes/active/'+id).transaction(vote=>{
+      if(!vote)return null;
+      if(vote.votedUsers&&vote.votedUsers[currentUser.username])return;
+      vote.votedUsers=vote.votedUsers||{};
+      vote.votedUsers[currentUser.username]=choice;
+      if(choice==='for')vote.votesFor=(vote.votesFor||0)+voteWeight;
+      else vote.votesAgainst=(vote.votesAgainst||0)+voteWeight;
+      return vote;
+    }).then(result=>{
+      if(!result.committed){
+        alert('Вы уже голосовали или решение больше не активно');
+        return;
+      }
+      if(powerVotes>0){
+        db.ref('v2_users/'+currentUser.username+'/powerVotes').transaction(p=>Math.max(0,(p||0)-1));
+      }
+      const vote=result.snapshot.val();
+      const total=(vote.votesFor||0)+(vote.votesAgainst||0);
+      if(total>=VOTE_THRESHOLD){
+        const ok=(vote.votesFor||0)>(vote.votesAgainst||0);
+        db.ref('v2_votes/completed/'+id).set({
+          ...vote,
+          status:ok?'approved':'rejected',
+          completedAt:Date.now()
+        }).then(()=>db.ref('v2_votes/active/'+id).remove());
+      }
+    }).catch(err=>alert('Ошибка голосования: '+err.message));
+  });
 }
 
-function checkVoteResult(id,vote){
-const tot=(vote.votesFor||0)+(vote.votesAgainst||0);
-if(tot>=3){
-const ok=(vote.votesFor||0)>(vote.votesAgainst||0);
-db.ref('v2_votes/active/'+id).remove();
-db.ref('v2_votes/completed/'+id).set({...vote,status:ok?'approved':'rejected',completedAt:Date.now()});
-}
+// ============ НОВОЕ: ОЧИСТКА ИСТОРИИ ГОЛОСОВАНИЙ (АДМИН) ============
+function clearVoteHistory(){
+  if(!isAdmin){alert('Только администратор');return}
+  if(!confirm('Удалить ВСЮ историю голосований?\n\nЭто действие необратимо. Все завершённые голосования будут удалены.'))return;
+  db.ref('v2_votes/completed').remove()
+    .then(()=>alert('✅ История голосований очищена'))
+    .catch(err=>alert('Ошибка: '+err.message));
 }
 
-function openDissatisfactionModal(id){currentDissatisfactionVoteId=id;document.getElementById('dissatisfactionModal').classList.add('active')}
-function closeModal(){document.getElementById('dissatisfactionModal').classList.remove('active');document.getElementById('dissatisfactionReason').value=''}
+// ============ АПЕЛЛЯЦИИ ============
+function openDissatisfactionModal(id){
+  currentDissatisfactionVoteId=id;
+  document.getElementById('dissatisfactionReason').value='';
+  document.getElementById('dissatisfactionModal').classList.add('active');
+}
+function closeModal(){
+  document.getElementById('dissatisfactionModal').classList.remove('active');
+  document.getElementById('dissatisfactionReason').value='';
+}
 function submitDissatisfaction(){
-const r=document.getElementById('dissatisfactionReason').value.trim();if(!r){alert('Укажите причину');return}
-db.ref('v2_appeals').push({voteId:currentDissatisfactionVoteId,username:currentUser.username,ideology:currentUser.ideology,reason:r,timestamp:Date.now()});
-closeModal();alert('Апелляция отправлена администратору');
+  const r=document.getElementById('dissatisfactionReason').value.trim();
+  if(!r){alert('Укажите причину');return}
+  db.ref('v2_appeals').push({
+    voteId:currentDissatisfactionVoteId,
+    username:currentUser.username,
+    ideology:currentUser.ideology,
+    reason:r,
+    timestamp:Date.now()
+  });
+  closeModal();
+  alert('Апелляция отправлена');
 }
 
+// ============ АДМИН: PENDING VOTES ============
 function loadPendingVotes(snap){
-const c=document.getElementById('pendingVotes');c.innerHTML='';
-snap.forEach(child=>{
-const vote=child.val(),id=child.key,col=ideologyColors[vote.ideology]||'#fff';
-const d=document.createElement('div');d.className='vote-item';
-d.innerHTML=`<div class="vtitle">${vote.topic}</div><div class="vmeta">От: <strong style="color:${col}">${vote.proposedBy}</strong> (${vote.ideology})</div><div class="vdesc">${vote.description}</div><div class="vote-btns"><button class="btn-success" onclick="approveVote('${id}')">Одобрить</button><button class="btn-danger" onclick="rejectVote('${id}')">Отклонить</button></div>`;
-c.appendChild(d);
-});
+  const c=document.getElementById('pendingVotes');
+  c.innerHTML='';
+  let count=0;
+  snap.forEach(child=>{
+    count++;
+    const vote=child.val(),id=child.key;
+    const col=ideologyColors[vote.ideology]||'#fff';
+    const d=document.createElement('div');
+    d.className='vote-item';
+    d.innerHTML=`<div class="vtitle">${escapeHtml(vote.topic)}</div>
+      <div class="vmeta">От: <strong style="color:${col}">${escapeHtml(vote.proposedBy)}</strong> (${escapeHtml(vote.ideology||'')})</div>
+      <div class="vdesc">${escapeHtml(vote.description)}</div>
+      <div class="vote-btns"><button class="btn-success" onclick="approveVote('${escapeHtml(id)}')">Одобрить</button><button class="btn-danger" onclick="rejectVote('${escapeHtml(id)}')">Отклонить</button></div>`;
+    c.appendChild(d);
+  });
+  if(count===0)c.innerHTML='<div class="empty-state">Нет заявок</div>';
 }
 
-// ===== ИСПРАВЛЕННАЯ ФУНКЦИЯ ОДОБРЕНИЯ =====
 function approveVote(id){
-  db.ref('v2_votes/pending/'+id).once('value').then(snap=>{
-    const newVote=snap.val();
-    if(!newVote){alert('Голосование не найдено');return;}
-    
+  db.ref('v2_votes/pending/'+id).once('value').then(pendingSnap=>{
+    const newVote=pendingSnap.val();
+    if(!newVote){alert('Не найдено');return}
     db.ref('v2_votes/active').once('value').then(activeSnap=>{
-      let chain = Promise.resolve();
-      
-      activeSnap.forEach(child=>{
-        const oldId = child.key;
-        const oldVote = child.val();
-        const ok = (oldVote.votesFor||0) > (oldVote.votesAgainst||0);
-        
-        chain = chain.then(()=>{
-          return db.ref('v2_votes/completed/'+oldId).set({
-            ...oldVote,
-            status: ok?'approved':'rejected',
-            completedAt: Date.now(),
-            autoEnded: true
+      const oldVotes=[];
+      activeSnap.forEach(child=>{oldVotes.push({id:child.key,vote:child.val()})});
+      const moveOldVotes=index=>{
+        if(index>=oldVotes.length){
+          db.ref('v2_votes/pending/'+id).remove().then(()=>{
+            return db.ref('v2_votes/active/'+id).set({
+              ...newVote,
+              status:'approved',
+              approvedAt:Date.now(),
+              votedUsers:{}, votesFor:0, votesAgainst:0
+            });
           });
-        });
-      });
-      
-      chain.then(()=>{
-        return db.ref('v2_votes/active').remove();
-      }).then(()=>{
-        return db.ref('v2_votes/pending/'+id).remove();
-      }).then(()=>{
-        return db.ref('v2_votes/active/'+id).set({
-          ...newVote,
-          status: 'approved',
-          approvedAt: Date.now()
-        });
-      }).then(()=>{
-        alert('✅ Голосование одобрено и запущено!');
-      }).catch(err=>{
-        alert('Ошибка: '+err.message);
-      });
+          return;
+        }
+        const old=oldVotes[index];
+        const ok=(old.vote.votesFor||0)>(old.vote.votesAgainst||0);
+        db.ref('v2_votes/completed/'+old.id).set({
+          ...old.vote,
+          status:ok?'approved':'rejected',
+          completedAt:Date.now(),
+          autoEnded:true
+        }).then(()=>db.ref('v2_votes/active/'+old.id).remove())
+          .then(()=>moveOldVotes(index+1))
+          .catch(()=>moveOldVotes(index+1));
+      };
+      moveOldVotes(0);
     });
   });
 }
 
 function rejectVote(id){
-db.ref('v2_votes/pending/'+id).once('value').then(s=>{
-const v=s.val();if(v){db.ref('v2_votes/pending/'+id).remove();db.ref('v2_votes/completed/'+id).set({...v,status:'rejected',rejectedAt:Date.now()})}
-});
+  db.ref('v2_votes/pending/'+id).once('value').then(s=>{
+    const v=s.val();
+    if(v){
+      db.ref('v2_votes/pending/'+id).remove();
+      db.ref('v2_votes/completed/'+id).set({...v,status:'rejected',rejectedAt:Date.now()});
+    }
+  });
 }
 
+// ============ АДМИН: АПЕЛЛЯЦИИ ============
 function loadAppeals(snap){
-const c=document.getElementById('appealsList');c.innerHTML='';
-snap.forEach(child=>{
-const ap=child.val(),id=child.key,col=ideologyColors[ap.ideology]||'#fff';
-const d=document.createElement('div');d.className='appeal-item';
-d.innerHTML=`<div class="aname" style="color:${col}">${ap.username} (${ap.ideology})</div><div class="areason">${ap.reason}</div><button class="btn-success" onclick="approveAppeal('${id}','${ap.voteId}')">Переголосование</button><button class="btn-danger" onclick="rejectAppeal('${id}')">Отклонить</button>`;
-c.appendChild(d);
-});
+  const c=document.getElementById('appealsList');
+  c.innerHTML='';
+  let count=0;
+  snap.forEach(child=>{
+    count++;
+    const ap=child.val(),id=child.key;
+    const col=ideologyColors[ap.ideology]||'#fff';
+    const d=document.createElement('div');
+    d.className='appeal-item';
+    d.innerHTML=`<div class="aname" style="color:${col}">${escapeHtml(ap.username)} (${escapeHtml(ap.ideology||'')})</div>
+      <div class="areason">${escapeHtml(ap.reason)}</div>
+      <button class="btn-success" onclick="approveAppeal('${escapeHtml(id)}','${escapeHtml(ap.voteId||'')}')">Переголосование</button>
+      <button class="btn-danger" onclick="rejectAppeal('${escapeHtml(id)}')">Отклонить</button>`;
+    c.appendChild(d);
+  });
+  if(count===0)c.innerHTML='<div class="empty-state">Нет апелляций</div>';
 }
 
 function approveAppeal(id,voteId){
-db.ref('v2_appeals').orderByChild('voteId').equalTo(voteId).once('value').then(snap=>{
-if(snap.numChildren()>=2){
-db.ref('v2_votes/completed/'+voteId).once('value').then(vs=>{
-const v=vs.val();if(v){
-db.ref('v2_votes/completed/'+voteId).remove();
-db.ref('v2_votes/active/'+voteId).set({...v,votesFor:0,votesAgainst:0,votedUsers:{},status:'approved',appealApproved:true});
+  db.ref('v2_appeals').orderByChild('voteId').equalTo(voteId).once('value').then(snap=>{
+    if(snap.numChildren()>=2){
+      db.ref('v2_votes/completed/'+voteId).once('value').then(vs=>{
+        const v=vs.val();
+        if(v){
+          db.ref('v2_votes/completed/'+voteId).remove().then(()=>{
+            db.ref('v2_votes/active/'+voteId).set({
+              ...v,
+              votesFor:0, votesAgainst:0, votedUsers:{},
+              status:'approved', appealApproved:true
+            });
+          });
+        }
+      });
+      db.ref('v2_appeals').orderByChild('voteId').equalTo(voteId).once('value').then(s=>{
+        s.forEach(c=>db.ref('v2_appeals/'+c.key).remove());
+      });
+      alert('Переголосование разрешено');
+    }else{
+      alert('Нужно минимум 2 недовольных (сейчас: '+snap.numChildren()+')');
+    }
+  });
 }
-});
-db.ref('v2_appeals/'+id).remove();alert('Переголосование разрешено');
-}else alert('Нужно минимум 2 недовольных (сейчас: '+snap.numChildren()+')');
-});
-}
-function rejectAppeal(id){db.ref('v2_appeals/'+id).remove()}
 
-function updateChart(users){
-const st=buildStatsFromUsers(users);
-const ctx=document.getElementById('ideologyChart').getContext('2d');
-const labels=Object.keys(st),values=Object.values(st),colors=labels.map(l=>ideologyColors[l]||'#888');
-if(ideologyChart)ideologyChart.destroy();
-ideologyChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Депутатов',data:values,backgroundColor:colors,borderColor:colors,borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{color:'white',font:{size:10}}},x:{ticks:{color:'white',font:{size:9}}}},plugins:{legend:{labels:{color:'white',font:{size:10}}}}}});
+function rejectAppeal(id){
+  db.ref('v2_appeals/'+id).remove();
 }
+
+// ============ ЭКОНОМИКА ============
+function applyEconomyToChart(){
+  if(!ideologyChart)return;
+  ideologyChart.options.scales.y.min=currentEconomyLevel-50;
+  ideologyChart.options.scales.y.max=currentEconomyLevel+100;
+  ideologyChart.update();
+}
+
+function updateEconomy(){
+  if(!isAdmin)return;
+  const level=parseInt(document.getElementById('economySlider').value);
+  db.ref('v2_economy').set({level:level,updatedBy:currentUser.username,updatedAt:Date.now()});
+  alert('Уровень экономики: '+level);
+}
+
+// ============ БАЛАНС ============
+function updateUserBalance(users){
+  if(!currentUser)return;
+  const user=users[currentUser.username];
+  if(user)document.getElementById('userBalance').textContent=formatMoney(user.balance||0);
+}
+
+// ============ СПИСОК АГЕНТОВ ============
 function loadMembers(users){
-users=users||{};const c=document.getElementById('membersList');c.innerHTML='';
-Object.values(users).forEach(user=>{const col=ideologyColors[user.ideology]||'#fff';const d=document.createElement('div');d.className='member-card';d.style.borderLeftColor=col;d.innerHTML=`<div class="mname" style="color:${col}">${user.username}${user.isAdmin?' <span class="admin-badge">АДМИН</span>':''}</div><div class="mideol">${user.ideology}</div>`;c.appendChild(d)});
+  users=users||{};
+  const c=document.getElementById('membersList');
+  c.innerHTML='';
+  const paySelect=document.getElementById('payDeputySelect');
+  const transferSelect=document.getElementById('transferTo');
+  if(paySelect)paySelect.innerHTML='';
+  if(transferSelect)transferSelect.innerHTML='<option value="">Выберите агента</option>';
+
+  let count=0;
+  Object.values(users).forEach(user=>{
+    if(!user||user.isAdmin)return;
+    count++;
+    const col=ideologyColors[user.ideology]||'#fff';
+    const d=document.createElement('div');
+    d.className='member-card';
+    d.style.borderLeftColor=col;
+    d.innerHTML=`<div><div class="mname" style="color:${col}">${escapeHtml(user.username)}</div>
+      <div class="mideol">${escapeHtml(user.ideology||'')}</div></div>
+      <div class="mbalance">${formatMoney(user.balance||0)}</div>`;
+    c.appendChild(d);
+
+    if(paySelect){
+      const opt=document.createElement('option');
+      opt.value=user.username;
+      opt.textContent=user.username;
+      paySelect.appendChild(opt);
+    }
+    if(transferSelect&&user.username!==currentUser.username){
+      const opt=document.createElement('option');
+      opt.value=user.username;
+      opt.textContent=user.username;
+      transferSelect.appendChild(opt);
+    }
+  });
+  if(count===0)c.innerHTML='<div class="empty-state">Нет агентов</div>';
 }
-document.getElementById('chatInput').addEventListener('keypress',e=>{if(e.key==='Enter')sendMessage()});
+
+// ============ ДЕНЕЖНЫЕ ОПЕРАЦИИ ============
+function payDeputy(){
+  if(!isAdmin)return;
+  const deputyName=document.getElementById('payDeputySelect').value;
+  const amount=parseInt(document.getElementById('payAmount').value);
+  if(!deputyName||!amount||amount<=0){alert('Выберите агента и сумму');return}
+  db.ref('v2_budget/amount').transaction(b=>{
+    const cur=b||1000000;
+    if(cur<amount)return;
+    return cur-amount;
+  }).then(result=>{
+    if(!result.committed){alert('Недостаточно средств в бюджете!');return}
+    db.ref('v2_users/'+deputyName+'/balance').transaction(b=>(Number(b)||0)+amount);
+    document.getElementById('payAmount').value='';
+    alert('Начислено '+formatMoney(amount));
+  }).catch(err=>alert('Ошибка: '+err.message));
+}
+
+function transferMoney(){
+  const to=document.getElementById('transferTo').value;
+  const amount=parseInt(document.getElementById('transferAmount').value);
+  if(!to||!amount||amount<=0){alert('Выберите агента и сумму');return}
+  if(to===currentUser.username){alert('Нельзя переводить себе');return}
+  db.ref('v2_users/'+currentUser.username+'/balance').transaction(b=>{
+    const cur=Number(b)||0;
+    if(cur<amount)return;
+    return cur-amount;
+  }).then(result=>{
+    if(!result.committed){alert('Недостаточно денег!');return}
+    db.ref('v2_users/'+to+'/balance').transaction(b=>(Number(b)||0)+amount);
+    document.getElementById('transferAmount').value='';
+    alert('Переведено '+formatMoney(amount));
+  }).catch(err=>alert('Ошибка: '+err.message));
+}
+
+function buyPowerVote(){
+  db.ref('v2_users/'+currentUser.username+'/balance').transaction(b=>{
+    const cur=Number(b)||0;
+    if(cur<500)return;
+    return cur-500;
+  }).then(result=>{
+    if(!result.committed){alert('Нужно 500 ₽');return}
+    db.ref('v2_users/'+currentUser.username+'/powerVotes').transaction(p=>(Number(p)||0)+1);
+    alert('✅ Усиленный голос куплен!');
+  }).catch(err=>alert('Ошибка: '+err.message));
+}
+
+// ============ ГРАФИК ============
+function updateChart(users){
+  const st=buildStatsFromUsers(users);
+  const ctx=document.getElementById('ideologyChart').getContext('2d');
+  const labels=Object.keys(st),values=Object.values(st);
+  const colors=labels.map(l=>ideologyColors[l]||'#888');
+  if(ideologyChart)ideologyChart.destroy();
+  ideologyChart=new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[{
+      label:'Агентов',data:values,
+      backgroundColor:colors,borderColor:colors,borderWidth:1
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      scales:{
+        y:{beginAtZero:true,min:currentEconomyLevel-50,max:currentEconomyLevel+100,
+           ticks:{color:'white',font:{size:10}}},
+        x:{ticks:{color:'white',font:{size:9}}}
+      },
+      plugins:{legend:{labels:{color:'white',font:{size:10}}}}
+    }
+  });
+}
+
+// ============ ДОСЬЕ ============
+function openDossiers(){
+  if(!isAdmin)return;
+  db.ref('v2_users').once('value').then(snap=>{
+    const container=document.getElementById('dossierListContainer');
+    container.innerHTML='';
+    const users=snap.val()||{};
+    const agents=Object.values(users).filter(u=>!u.isAdmin);
+    if(agents.length===0){
+      container.innerHTML='<div class="empty-state">Нет агентов</div>';
+    }else{
+      agents.forEach(user=>{
+        const div=document.createElement('div');
+        div.className='dossier-list-item';
+        div.innerHTML=`<div>
+          <div class="dli-name">${escapeHtml(user.username)}</div>
+          <div class="dli-spec">${escapeHtml(user.ideology||'')} • ${new Date(user.registeredAt||0).toLocaleDateString('ru-RU')}</div>
+        </div>
+        <button class="dli-btn">📄 Открыть</button>`;
+        div.onclick=()=>showSingleDossier(user);
+        container.appendChild(div);
+      });
+    }
+    document.getElementById('dossierModal').classList.add('active');
+  });
+}
+
+function showSingleDossier(user){
+  const col=ideologyColors[user.ideology]||'#888';
+  const content=document.getElementById('singleDossierContent');
+  content.innerHTML=`
+    <div class="dossier-doc">
+      <div class="doc-header">
+        <h2>ДОСЬЕ АГЕНТА</h2>
+        <div class="doc-sub">СЕКРЕТНАЯ СЕТЬ • КОНФИДЕНЦИАЛЬНО</div>
+      </div>
+      <div class="doc-field">
+        <div class="doc-field-label">Имя:</div>
+        <div class="doc-field-value">${escapeHtml(user.username)}</div>
+      </div>
+      <div class="doc-field">
+        <div class="doc-field-label">Идеология:</div>
+        <div class="doc-field-value" style="color:${col}">${escapeHtml(user.ideology||'')}</div>
+      </div>
+      <div class="doc-field">
+        <div class="doc-field-label">Дата регистрации:</div>
+        <div class="doc-field-value">${new Date(user.registeredAt||0).toLocaleString('ru-RU')}</div>
+      </div>
+      <div class="doc-field">
+        <div class="doc-field-label">Баланс:</div>
+        <div class="doc-field-value">${formatMoney(user.balance||0)}</div>
+      </div>
+      <div class="doc-field">
+        <div class="doc-field-label">Усиленные голоса:</div>
+        <div class="doc-field-value">${Number(user.powerVotes)||0}</div>
+      </div>
+      <div class="doc-field" style="border-bottom:none">
+        <div class="doc-field-label">📝 Досье (о себе):</div>
+        <div class="doc-bio">${escapeHtml(user.bio||'⚠️ Досье пустое — агент должен заполнить при следующем входе')}</div>
+      </div>
+      <div class="doc-stamp">
+        ID: ${escapeHtml((user.username||'').toUpperCase())}<br>
+        Сформировано: ${new Date().toLocaleString('ru-RU')}
+      </div>
+    </div>
+  `;
+  document.getElementById('dossierModal').classList.remove('active');
+  document.getElementById('singleDossierModal').classList.add('active');
+}
+
+function closeDossierModal(){
+  document.getElementById('dossierModal').classList.remove('active');
+}
+function closeSingleDossier(){
+  document.getElementById('singleDossierModal').classList.remove('active');
+  if(isAdmin)document.getElementById('dossierModal').classList.add('active');
+}
+
+// ============ ГОРЯЧИЕ КЛАВИШИ ============
+document.getElementById('chatInput').addEventListener('keypress',e=>{
+  if(e.key==='Enter')sendMessage();
+});
+document.getElementById('password').addEventListener('keypress',e=>{
+  if(e.key==='Enter')login();
+});
 </script>
 </body>
 </html>
